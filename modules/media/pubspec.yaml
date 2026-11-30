@@ -22,7 +22,7 @@ dependencies:
   easy_localization: ^3.0.8
   dio: ^5.9.2
   pro_image_editor: ^14.29.0
-  pdfx: ^2.11.0
+  pdfx: ^2.11.1
   image: ^4.8.0
   image_picker: ^1.2.1
   util:
