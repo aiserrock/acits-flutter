@@ -38,3 +38,14 @@ Touched DI/json/assets → `melos gen`. Touched the spec → `melos genapi`.
 | --- | --- | --- |
 | Compile error importing `dart:html` | forbidden | use `package:web` + `dart:js_interop` behind a conditional-import port in `base` |
 | Screen doesn't reflow on browser resize | branching on device type instead of window width | drive layout from `MediaQuery.sizeOf` + `Breakpoints`, never `Platform.isX` |
+
+## CI and release
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Android job fails with `Received status code 429 from server: Too Many Requests` | Maven Central rate-limits GitHub-hosted runners | the jobs install `tool/ci/gradle-mirror.init.gradle` (Google's Maven Central mirror first); keep that step in any new Android job. Searching logs for "429" matches hashes — search `Too Many Requests` |
+| "Build Android (signed release)" fails on a Dependabot PR at "Provision release keystore" | Dependabot PRs get no Actions secrets | not a code failure; check locally with a temporary keystore (copy `android/keystore/test.keystore` to `release.jks` + `key.properties` with `storeFile=../keystore/release.jks`), then delete both files |
+| iOS release build: `flutterfire: command not found` | the Runner build phase calls `flutterfire bundle-service-file` | install `flutterfire_cli` and put `~/.pub-cache/bin` on `PATH` before the iOS build (done in ci.yml and release.yml) |
+| Need to check the release builds without store accounts | — | `gh workflow run release.yml --ref develop -f dry_run=true` — builds signed Android and unsigned iOS as artefacts, uploads nothing |
+| Local build dies with `ENOSPC` | `build/` grows to 10+ GB | `rm -rf build` (regenerated) before release builds |
+| `flutter build web` hangs at the wasm dry run | wasm dry run | `--no-wasm-dry-run` |
