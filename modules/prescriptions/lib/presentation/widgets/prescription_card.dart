@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:prescriptions/domain/domain.dart';
 
-const _reschedulePeriod = Duration(days: 90);
-
 class PrescriptionCardWidget extends StatefulWidget {
   const PrescriptionCardWidget(this.itemData, {this.onEditedPrescription, super.key});
 
@@ -171,29 +169,13 @@ class _PrescriptionCardWidgetState extends State<PrescriptionCardWidget> {
     );
   }
 
+  // Отметка «выполнено / не выполнено», перенос и удаление в меню не выводятся:
+  // у бэкенда нет точечных операций над исполнением назначения, и пункты,
+  // которые только закрывают шторку, выглядят как сохранённое действие.
   void _openBsActions() {
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => bsSelectorActions(context, <Widget, dynamic Function()>{
-        Text(
-          LocaleKeys.commonDone.tr(),
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.primary),
-        ): () {
-          Navigator.of(context).pop();
-        },
-        Text(
-          LocaleKeys.commonReschedule.tr(),
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.primary),
-        ): () {
-          Navigator.of(context).pop();
-          _reschedule();
-        },
-        Text(
-          LocaleKeys.commonNotCompleted.tr(),
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.primary),
-        ): () {
-          Navigator.of(context).pop();
-        },
         Text(
           LocaleKeys.commonEdit.tr(),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.primary),
@@ -201,27 +183,9 @@ class _PrescriptionCardWidgetState extends State<PrescriptionCardWidget> {
           Navigator.of(context).pop();
           widget.onEditedPrescription?.call();
         },
-        Text(
-          LocaleKeys.commonDelete.tr(),
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.error),
-        ): () {
-          Navigator.of(context).pop();
-        },
       }),
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-    );
-  }
-
-  Future<void> _reschedule() async {
-    final now = DateTime.now();
-    //TODO: reschedule request
-    //ignore: unused_local_variable
-    final result = showDatePicker(
-      context: context,
-      initialDate: now,
-      firstDate: now,
-      lastDate: now.add(_reschedulePeriod),
     );
   }
 }
