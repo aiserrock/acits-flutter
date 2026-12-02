@@ -196,7 +196,7 @@ class _PrescriptionEditViewState extends State<_PrescriptionEditView> with Ticke
   }
 
   Future<void> _onFabPressed() async {
-    final result = await _cubit.submit(description: commentContoroller.text, context: context);
+    final result = await _cubit.submit(description: commentContoroller.text);
     if (result != null) _navigator.pop(result);
   }
 
@@ -272,7 +272,7 @@ class _PrescriptionEditViewState extends State<_PrescriptionEditView> with Ticke
       builder: (context, animal) {
         return CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: () => _cubit.onAnimalPressed(context),
+          onPressed: _cubit.onAnimalPressed,
           child: FormEditCard([
             EditCardData(
               label: LocaleKeys.prescriptionAnimal.tr(),

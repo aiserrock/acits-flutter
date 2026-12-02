@@ -62,14 +62,68 @@ void main() {
     when(() => router.pickAnimal()).thenAnswer((_) async => const PrescriptionAnimalRef(id: 9, name: 'Рекс'));
 
     final cubit = build();
-    cubit.onAnimalPressed(_FakeContext());
+    cubit.onAnimalPressed();
     await Future<void>.delayed(Duration.zero);
 
     expect(cubit.state.animal?.id, 9);
     verify(() => router.pickAnimal()).called(1);
   });
-}
 
-/// onAnimalPressed в режиме создания не использует context (навигация через
-/// router-порт), поэтому достаточно пустой заглушки.
-class _FakeContext extends Fake implements BuildContext {}
+  group('pickers', () {
+    const drug = Drug(id: 3, name: 'Амоксициллин', formOfDrug: 2, formOfDrugName: 'таблетки');
+
+    test('pickDrug returns what the router port picked', () async {
+      when(() => router.pickDrug()).thenAnswer((_) async => drug);
+
+      expect(await build().pickDrug(), same(drug));
+      verify(() => router.pickDrug()).called(1);
+    });
+
+    test('addDrug appends the drug with its dosage', () {
+      final cubit = build();
+
+      cubit.addDrug(drug, 1.5);
+
+      final added = cubit.state.drugs.single;
+      expect(added.drugId, 3);
+      expect(added.drugDosage, 1.5);
+      expect(added.drugName, 'Амоксициллин');
+      expect(added.formOfDrug, 'таблетки');
+    });
+
+    test('addStartDate keeps the dates sorted', () {
+      final cubit = build();
+
+      cubit.addStartDate(DateTime(2026, 12, 10));
+      cubit.addStartDate(DateTime(2026, 12, 5));
+
+      expect(cubit.state.daysList, [DateTime(2026, 12, 5), DateTime(2026, 12, 10)]);
+    });
+
+    test('addAtTime keeps the times sorted', () {
+      final cubit = build();
+
+      cubit.addAtTime(const TimeOfDay(hour: 18, minute: 0));
+      cubit.addAtTime(const TimeOfDay(hour: 9, minute: 30));
+
+      expect(cubit.state.atTimeList, const [TimeOfDay(hour: 9, minute: 30), TimeOfDay(hour: 18, minute: 0)]);
+    });
+
+    test('startDateBounds starts from today when no date is picked', () {
+      final bounds = build().startDateBounds();
+      final now = DateTime.now();
+
+      expect(bounds.initial.difference(now).inMinutes.abs(), lessThan(1));
+      expect(bounds.initial.difference(bounds.first).inDays, 30);
+      expect(bounds.last.difference(bounds.initial).inDays, 120);
+    });
+
+    test('startDateBounds proposes the day after the last picked date', () {
+      final cubit = build();
+      cubit.addStartDate(DateTime(2026, 12, 5));
+      cubit.addStartDate(DateTime(2026, 12, 10));
+
+      expect(cubit.startDateBounds().initial, DateTime(2026, 12, 11));
+    });
+  });
+}
