@@ -36,5 +36,3 @@ class LoginState extends Equatable {
   @override
   List<Object> get props => [status, name, password, passObscured, focusTarget];
 }
-
-class LoginInitial extends LoginState {}

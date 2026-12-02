@@ -29,10 +29,6 @@ class LoginSubmitted extends LoginEvent {
   const LoginSubmitted();
 }
 
-class LoginOnRegistration extends LoginEvent {
-  const LoginOnRegistration();
-}
-
 class LoginOnDebug extends LoginEvent {
   const LoginOnDebug();
 }
