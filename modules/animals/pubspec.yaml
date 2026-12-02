@@ -16,7 +16,6 @@ dependencies:
   cupertino_ui: ^1.1.7
   flutter_bloc: ^9.1.1
   equatable: ^3.0.0
-  dio: ^5.9.2
   easy_localization: ^3.0.8
   flutter_slidable: ^5.2.0
   util:
@@ -29,6 +28,7 @@ dependencies:
     path: ../ui_kit
 
 dev_dependencies:
+  dio: ^5.9.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

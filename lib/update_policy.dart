@@ -4,7 +4,7 @@ import 'package:auth/auth.dart' show AppUpdatePolicy, UpdateLimits, UpdateRequir
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:util/util.dart' show AppVersion;
+import 'package:util/util.dart' show AppVersion, Log;
 
 /// Remote Config parameter names. Published in the Firebase console; frozen
 /// once a store build reads them.
@@ -79,7 +79,7 @@ class RemoteConfigUpdatePolicy implements AppUpdatePolicy {
       _limits = limitsFrom(config);
     } catch (error) {
       // Offline, timeout, misconfigured project: keep the user working.
-      debugPrint('Update policy: remote config unavailable ($error)');
+      Log.warning('Update policy: remote config unavailable', error);
       return UpdateRequirement.none;
     }
     return _limits.requirementFor(_buildNumber());
@@ -112,7 +112,7 @@ class RemoteConfigUpdatePolicy implements AppUpdatePolicy {
     try {
       await _launch(uri);
     } catch (error) {
-      debugPrint('Update policy: cannot open $uri ($error)');
+      Log.warning('Update policy: cannot open $uri', error);
     }
   }
 

@@ -38,8 +38,6 @@ class _AnimalEditAddInfoPageState extends State<AnimalEditAddInfoPage> with Anim
   final _sexController = TextEditingController();
   final _heightController = TextEditingController();
   final _weightController = TextEditingController();
-  //ignore: unused_field
-  final _weightUnitController = TextEditingController();
   final _colorController = TextEditingController();
   final _specController = TextEditingController();
   final _chipController = TextEditingController();
