@@ -535,17 +535,26 @@ class RegistrationOrgForm extends StatelessWidget {
           ),
           TextFormField(
             controller: forms.orgSNameController,
-            decoration: InputDecoration(labelText: '${LocaleKeys.animalCuratorLastName.tr()} *', hintText: 'Иванов'),
+            decoration: InputDecoration(
+              labelText: '${LocaleKeys.animalCuratorLastName.tr()} *',
+              hintText: LocaleKeys.regLastNameHint.tr(),
+            ),
             validator: Validator.emptyValidatorMsg(LocaleKeys.regFieldEmptyError.tr()),
           ),
           TextFormField(
             controller: forms.orgNameController,
-            decoration: InputDecoration(labelText: '${LocaleKeys.animalCuratorName.tr()} *', hintText: 'Иван'),
+            decoration: InputDecoration(
+              labelText: '${LocaleKeys.animalCuratorName.tr()} *',
+              hintText: LocaleKeys.regFirstNameHint.tr(),
+            ),
             validator: Validator.emptyValidatorMsg(LocaleKeys.regFieldEmptyError.tr()),
           ),
           TextFormField(
             controller: forms.orgMNameController,
-            decoration: InputDecoration(labelText: LocaleKeys.regFathersName.tr(), hintText: 'Иванович'),
+            decoration: InputDecoration(
+              labelText: LocaleKeys.regFathersName.tr(),
+              hintText: LocaleKeys.regMiddleNameHint.tr(),
+            ),
           ),
         ],
       ),
@@ -649,12 +658,18 @@ class RegistrationCustomerForm extends StatelessWidget {
           ),
           TextFormField(
             controller: forms.customerSNameController,
-            decoration: InputDecoration(labelText: '${LocaleKeys.animalCuratorLastName.tr()} *', hintText: 'Иванов'),
+            decoration: InputDecoration(
+              labelText: '${LocaleKeys.animalCuratorLastName.tr()} *',
+              hintText: LocaleKeys.regLastNameHint.tr(),
+            ),
             validator: Validator.emptyValidatorMsg(LocaleKeys.regFieldEmptyError.tr()),
           ),
           TextFormField(
             controller: forms.customerNameController,
-            decoration: InputDecoration(labelText: '${LocaleKeys.animalCuratorName.tr()} *', hintText: 'Иван'),
+            decoration: InputDecoration(
+              labelText: '${LocaleKeys.animalCuratorName.tr()} *',
+              hintText: LocaleKeys.regFirstNameHint.tr(),
+            ),
             validator: Validator.emptyValidatorMsg(LocaleKeys.regFieldEmptyError.tr()),
           ),
         ],

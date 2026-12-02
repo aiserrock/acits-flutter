@@ -46,7 +46,7 @@ class _BsDosageState extends State<BsDosage> {
               TextField(
                 controller: _controller,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Dosage*'),
+                decoration: InputDecoration(labelText: '${LocaleKeys.prescriptionDosage.tr()}*'),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onEditingComplete: () => _onSubmit(context),

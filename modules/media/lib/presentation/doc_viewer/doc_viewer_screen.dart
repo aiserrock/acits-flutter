@@ -1,3 +1,5 @@
+import 'package:localization/localization.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:util/util.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -142,7 +144,10 @@ class _DocViewerViewState extends State<_DocViewerView> {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(widget.title ?? 'Doc viewer', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        title: Text(
+          widget.title ?? LocaleKeys.docViewerTitle.tr(),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
         centerTitle: true,
         actions: [
           if (wide) ...[
@@ -158,12 +163,12 @@ class _DocViewerViewState extends State<_DocViewerView> {
             ),
             IconButton(
               icon: Icon(Icons.zoom_out, color: primary),
-              tooltip: 'Zoom out',
+              tooltip: LocaleKeys.docViewerZoomOut.tr(),
               onPressed: () => _zoomBy(1 / _zoomStep),
             ),
             IconButton(
               icon: Icon(Icons.zoom_in, color: primary),
-              tooltip: 'Zoom in',
+              tooltip: LocaleKeys.docViewerZoomIn.tr(),
               onPressed: () => _zoomBy(_zoomStep),
             ),
           ],
@@ -172,7 +177,7 @@ class _DocViewerViewState extends State<_DocViewerView> {
               _landscape ? Icons.rotate_90_degrees_ccw : Icons.rotate_90_degrees_cw,
               color: Theme.of(context).colorScheme.primary,
             ),
-            tooltip: 'Rotate',
+            tooltip: LocaleKeys.docViewerRotate.tr(),
             onPressed: _toggleRotate,
           ),
         ],
@@ -221,7 +226,7 @@ class _DocViewerViewState extends State<_DocViewerView> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16.0),
-            child: PrimaryButton(child: const Text('Share'), onPressed: () => _onShare(bytes)),
+            child: PrimaryButton(child: Text(LocaleKeys.commonShare.tr()), onPressed: () => _onShare(bytes)),
           ),
         ),
       ],
@@ -277,7 +282,7 @@ class _DocViewerViewState extends State<_DocViewerView> {
         if (showZoom) ...[
           FloatingActionButton.small(
             heroTag: 'zoom_in',
-            tooltip: 'Zoom in',
+            tooltip: LocaleKeys.docViewerZoomIn.tr(),
             backgroundColor: scheme.surface,
             foregroundColor: scheme.primary,
             onPressed: () => _zoomBy(_zoomStep),
@@ -286,7 +291,7 @@ class _DocViewerViewState extends State<_DocViewerView> {
           const SizedBox(height: 8),
           FloatingActionButton.small(
             heroTag: 'zoom_out',
-            tooltip: 'Zoom out',
+            tooltip: LocaleKeys.docViewerZoomOut.tr(),
             backgroundColor: scheme.surface,
             foregroundColor: scheme.primary,
             onPressed: () => _zoomBy(1 / _zoomStep),
@@ -296,7 +301,7 @@ class _DocViewerViewState extends State<_DocViewerView> {
         ],
         FloatingActionButton.small(
           heroTag: 'download',
-          tooltip: 'Download',
+          tooltip: LocaleKeys.docViewerDownload.tr(),
           backgroundColor: scheme.surface,
           foregroundColor: scheme.primary,
           onPressed: () => _onDownload(bytes),
