@@ -41,31 +41,34 @@ class DeepLinkService implements Disposable, AuthDeepLinkHandler {
     return out;
   }
 
-  /// Обработчик линков, приходящих в процессе работы приложения.
-  ///
-  /// Ссылка приходит извне, поэтому проверяем её структурой URL (схема, хост,
-  /// путь), а не подстрокой — иначе `contains` матчит и `https://evil.test/?x=api/v1/users/verify-email`.
-  /// Окончательная проверка доверенного хоста — в [EmailConfirmRepository].
+  /// Обработчик линков, приходящих в процессе работы приложения. Назначение
+  /// определяет [deepLinkTarget]; окончательная проверка доверенного хоста —
+  /// в [EmailConfirmRepository] и на экране сброса пароля.
   @override
   void onLinkHandle(String link) {
     Log.info('Deeplink received: $link');
-    if (_isEmailVerifyLink(link)) {
-      getIt<GoRouter>().push('${Routes.emailConfirmation}?link=${Uri.encodeComponent(link)}');
-    } else if (_isPasswordResetLink(link)) {
+    final route = switch (deepLinkTarget(link)) {
+      DeepLinkTarget.emailConfirmation => Routes.emailConfirmation,
       // The screen re-checks the host and extracts uidb64/token itself.
-      getIt<GoRouter>().push('${Routes.resetPassword}?link=${Uri.encodeComponent(link)}');
-    }
+      DeepLinkTarget.passwordReset => Routes.resetPassword,
+      null => null,
+    };
+    if (route != null) getIt<GoRouter>().push('$route?link=${Uri.encodeComponent(link)}');
   }
+}
 
-  bool _isPasswordResetLink(String link) {
-    final uri = Uri.tryParse(link);
-    if (uri == null || !uri.hasAuthority) return false;
-    return uri.path.contains('/api/v1/users/reset-password/confirm/');
-  }
+/// Экран, на который ведёт входящая ссылка.
+enum DeepLinkTarget { emailConfirmation, passwordReset }
 
-  bool _isEmailVerifyLink(String link) {
-    final uri = Uri.tryParse(link);
-    if (uri == null || !uri.hasAuthority) return false;
-    return uri.path.contains('/api/v1/users/verify-email');
-  }
+/// Определяет назначение входящей ссылки по её пути; `null` — ссылка не наша.
+///
+/// Ссылка приходит извне, поэтому смотрим на разобранный URL (есть хост, путь
+/// содержит нужный маршрут API), а не на подстроку всей строки: иначе под
+/// условие попадает и `https://evil.test/?x=api/v1/users/verify-email`.
+DeepLinkTarget? deepLinkTarget(String link) {
+  final uri = Uri.tryParse(link);
+  if (uri == null || !uri.hasAuthority) return null;
+  if (uri.path.contains('/api/v1/users/verify-email')) return DeepLinkTarget.emailConfirmation;
+  if (uri.path.contains('/api/v1/users/reset-password/confirm/')) return DeepLinkTarget.passwordReset;
+  return null;
 }
