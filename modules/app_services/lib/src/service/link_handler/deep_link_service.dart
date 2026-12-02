@@ -46,8 +46,11 @@ class DeepLinkService implements Disposable, AuthDeepLinkHandler {
   /// в [EmailConfirmRepository] и на экране сброса пароля.
   @override
   void onLinkHandle(String link) {
-    Log.info('Deeplink received: $link');
-    final route = switch (deepLinkTarget(link)) {
+    final target = deepLinkTarget(link);
+    // Сама ссылка в лог не попадает: в ней одноразовый токен подтверждения
+    // почты или сброса пароля, а info-записи уходят в отчёты о сбоях.
+    Log.info('Deeplink received: ${target?.name ?? 'ignored'}');
+    final route = switch (target) {
       DeepLinkTarget.emailConfirmation => Routes.emailConfirmation,
       // The screen re-checks the host and extracts uidb64/token itself.
       DeepLinkTarget.passwordReset => Routes.resetPassword,
