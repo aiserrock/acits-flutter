@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:animals/animals.dart';
 import 'package:media/media.dart' show DocKind;
-import 'package:ui_kit/ui_kit.dart' show ContentWidth;
+import 'package:ui_kit/ui_kit.dart' show AppTheme, ContentWidth;
 import 'package:personal/personal.dart'
     show AnimalNote, CommentFileOpener, CommentListWidget, CommentsRepository, PersonalRouterService;
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -43,7 +43,7 @@ const _collapseDelta = _expandedHeight - _collapsedHeight;
 /// Бренд-акцент (#6776E0) для активной иконки сегмент-переключателя. Фиксированный,
 /// а не `colorScheme.primary`: в тёмной теме primary бледнеет до #9DA7F1 и почти
 /// не читается на белом thumb. Насыщенный акцент контрастен на белом в обеих темах.
-const _kBrandAccent = Color(0xFF6776E0);
+const _kBrandAccent = AppTheme.brand;
 
 class AnimalDetailScreen extends StatelessWidget {
   const AnimalDetailScreen({

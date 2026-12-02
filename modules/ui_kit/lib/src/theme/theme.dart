@@ -15,8 +15,12 @@ import '../layout/content_width.dart';
 abstract final class AppTheme {
   const AppTheme._();
 
-  /// Бренд-акцент. Единый seed для обеих схем — hue сохраняется в light и dark.
-  static const Color _seed = Color(0xFF6776E0);
+  /// Бренд-акцент `#6776E0`: seed обеих схем (hue сохраняется в light и dark),
+  /// фон splash и места, где нужен насыщенный акцент независимо от темы.
+  /// Единственное определение цвета в Dart-коде приложения.
+  static const Color brand = Color(0xFF6776E0);
+
+  static const Color _seed = brand;
 
   /// Светлая тема.
   static ThemeData get light => _build(Brightness.light);

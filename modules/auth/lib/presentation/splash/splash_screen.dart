@@ -1,4 +1,5 @@
 import 'package:util/util.dart';
+import 'package:ui_kit/ui_kit.dart' show AppTheme;
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -182,7 +183,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // экрана под ним оказывается этот кадр — без него мелькал бы голый фон.
     final size = MediaQuery.sizeOf(context);
     return ColoredBox(
-      color: const Color(0xFF6776E0),
+      color: AppTheme.brand,
       child: Stack(
         alignment: Alignment.center,
         children: [
