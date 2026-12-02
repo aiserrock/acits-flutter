@@ -1,6 +1,7 @@
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart' show AppTheme;
 
 /// Shown when the startup pipeline throws before the app can run (DI,
 /// localization or storage failed). Without it the native splash would stay on
@@ -19,8 +20,8 @@ class StartupFailureApp extends StatelessWidget {
     final ru = PlatformDispatcher.instance.locale.languageCode == 'ru';
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF6776E0), useMaterial3: true),
-      darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF6776E0), brightness: Brightness.dark, useMaterial3: true),
+      theme: ThemeData(colorSchemeSeed: AppTheme.brand, useMaterial3: true),
+      darkTheme: ThemeData(colorSchemeSeed: AppTheme.brand, brightness: Brightness.dark, useMaterial3: true),
       home: _StartupFailureView(ru: ru, onRetry: onRetry),
     );
   }
