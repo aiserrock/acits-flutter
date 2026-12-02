@@ -228,8 +228,8 @@ melos:
       run: tool/ci/gate.sh goldens
 
     test:coverage:
-      description: Тесты со сбором покрытия (coverage/lcov.info).
-      run: fvm flutter test --coverage
+      description: Те же тесты с покрытием по всем пакетам — coverage/lcov.info и таблица coverage/summary.md.
+      run: tool/ci/gate.sh coverage
 
     # ── Сборка ───────────────────────────────────────────────────────────────
     build:apk:

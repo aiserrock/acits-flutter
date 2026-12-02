@@ -6,6 +6,8 @@
 #   tool/ci/gate.sh format-check  # fail on unformatted code
 #   tool/ci/gate.sh analyze       # strict analysis + package layering
 #   tool/ci/gate.sh test          # unit/widget tests, goldens excluded
+#   tool/ci/gate.sh coverage      # the same tests with line coverage: writes
+#                                 # coverage/lcov.info and prints a per-package table
 #   tool/ci/gate.sh goldens       # golden tests only (Linux renders them)
 #   tool/ci/gate.sh all           # format-check + analyze + test
 #
@@ -53,23 +55,37 @@ analyze() {
 # Root app plus every workspace package with a test/ folder. `modules/base/*`
 # has its own glob: base is a container, its packages sit one level deeper.
 run_tests() {
-  "${FLUTTER[@]}" test
+  "${FLUTTER[@]}" test "$@"
   for p in packages/* modules/* modules/base/*; do
     if [ -d "$p/test" ]; then
       group "flutter test ($p)"
-      (cd "$p" && "${FLUTTER[@]}" test --exclude-tags golden)
+      (cd "$p" && "${FLUTTER[@]}" test --exclude-tags golden "$@")
       endgroup
     fi
   done
 }
 
-goldens() { (cd modules/ui_kit && "${FLUTTER[@]}" test --tags golden "$@"); }
+# Runs the tests with coverage and merges every package's lcov into one report
+# (coverage/lcov.info) with a per-package table (coverage/summary.md). See
+# tool/ci/merge_coverage.dart. Coverage is reported, not enforced.
+coverage() {
+  rm -rf coverage
+  for p in packages/* modules/* modules/base/*; do rm -rf "$p/coverage"; done
+  run_tests --coverage
+
+  # The root app's own report is one of the inputs and sits where the merged
+  # one goes, so the merge writes next to it and then replaces it.
+  "${DART[@]}" run tool/ci/merge_coverage.dart coverage/merged.info coverage/summary.md \
+    . packages/* modules/* modules/base/*
+  mv coverage/merged.info coverage/lcov.info
+}
 
 case "${1:-}" in
   format) format ;;
   format-check) format_check ;;
   analyze) analyze ;;
   test) run_tests ;;
+  coverage) coverage ;;
   goldens) shift; goldens "$@" ;;
   # One call per line, not an `&&` chain: inside a chain bash ignores `set -e`
   # in the called functions, so a failed analysis or test run would be hidden
@@ -80,7 +96,7 @@ case "${1:-}" in
     run_tests
     ;;
   *)
-    echo "usage: $0 {format|format-check|analyze|test|goldens|all}" >&2
+    echo "usage: $0 {format|format-check|analyze|test|coverage|goldens|all}" >&2
     exit 64
     ;;
 esac

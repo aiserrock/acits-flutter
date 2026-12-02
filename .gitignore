@@ -142,3 +142,6 @@ mason-lock.json
 # CLI, куда bundle попадает, если test_directory не задан.
 integration_test/test_bundle.dart
 patrol_test/
+
+# Test coverage reports (tool/ci/gate.sh coverage).
+coverage/

@@ -174,9 +174,30 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Same tests as `melos run test`, then the goldens (rendered on Linux).
-      - name: Run tests
-        run: tool/ci/gate.sh test
+      # Same tests as `melos run test`, with line coverage collected on the way
+      # (`melos run test:coverage`), then the goldens (rendered on Linux).
+      # Coverage is reported in the job summary and kept as an artifact; there
+      # is no threshold, so it never fails the job by itself.
+      - name: Run tests with coverage
+        run: tool/ci/gate.sh coverage
+
+      - name: Coverage summary
+        if: always() && hashFiles('coverage/summary.md') != ''
+        run: |
+          {
+            echo "### Line coverage (generated code excluded)"
+            echo
+            cat coverage/summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        with:
+          name: coverage
+          path: |
+            coverage/lcov.info
+            coverage/summary.md
+          retention-days: 14
 
       - name: Run golden tests
         run: tool/ci/gate.sh goldens
