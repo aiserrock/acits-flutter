@@ -67,7 +67,7 @@ class PrescriptionForm extends StatelessWidget {
             EditCardData(
               label: '${LocaleKeys.prescriptionDrug.tr()}${drugList.isNotEmpty ? '+' : '*'}',
               suffix: Icon(Icons.menu_open_rounded, color: Theme.of(context).colorScheme.primary),
-              onPressed: () => cubit.pickDrug(context),
+              onPressed: () => _pickDrug(context, cubit),
               validator: (_) => drugList.isEmpty ? '' : null,
             ),
             // Ключ зависит от состава списка (а не UniqueKey на каждый ребилд):
@@ -101,7 +101,7 @@ class PrescriptionForm extends StatelessWidget {
               EditCardData(
                 label: '${LocaleKeys.prescriptionDate.tr()}${daysData.isNotEmpty ? '+' : '*'}',
                 suffix: Icon(Icons.calendar_today_outlined, color: Theme.of(context).colorScheme.primary),
-                onPressed: () => cubit.pickStartDate(context),
+                onPressed: () => _pickStartDate(context, cubit),
                 validator: (_) => daysData.isEmpty ? '' : null,
               ),
             ...timesData.mapIndexed<EditCardData>(
@@ -114,7 +114,7 @@ class PrescriptionForm extends StatelessWidget {
             if (cubit.allowMultiTime || timesData.isEmpty)
               EditCardData(
                 label: '${LocaleKeys.prescriptionTime.tr()}${timesData.isNotEmpty ? '+' : '*'}',
-                onPressed: () => cubit.pickAtTime(context, 0),
+                onPressed: () => _pickAtTime(context, cubit),
                 validator: (_) => timesData.isEmpty ? '' : null,
                 suffix: Icon(Icons.watch_later_outlined, color: Theme.of(context).colorScheme.primary),
               ),
@@ -124,6 +124,33 @@ class PrescriptionForm extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _pickDrug(BuildContext context, PrescriptionEditCubit cubit) async {
+    final drug = await cubit.pickDrug();
+    if (drug == null || !context.mounted) return;
+    final dosage = await showModalBottomSheet<double>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => BsDosage(drug: drug),
+    );
+    if (dosage != null) cubit.addDrug(drug, dosage);
+  }
+
+  Future<void> _pickStartDate(BuildContext context, PrescriptionEditCubit cubit) async {
+    final bounds = cubit.startDateBounds();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: bounds.initial,
+      firstDate: bounds.first,
+      lastDate: bounds.last,
+    );
+    if (date != null) cubit.addStartDate(date);
+  }
+
+  Future<void> _pickAtTime(BuildContext context, PrescriptionEditCubit cubit) async {
+    final time = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+    if (time != null) cubit.addAtTime(time);
   }
 
   Widget _buildPeriodSelector(PrescriptionEditCubit cubit) {

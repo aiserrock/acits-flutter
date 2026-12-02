@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'dart:async';
 import 'package:localization/localization.dart';
 
@@ -127,8 +125,8 @@ class _CommentListViewState extends State<_CommentListView> {
             key: ValueKey(comment.id),
             comment: comment,
             onUrlPressed: _onUrlPressed,
-            onFilePressed: (file) => _onFilePressed(context, file).catchError((_) {
-              _onError(context, LocaleKeys.commonErrorStubMsg.tr());
+            onFilePressed: (file) => _onFilePressed(file).catchError((_) {
+              _onError(LocaleKeys.commonErrorStubMsg.tr());
             }),
             onMorePressed: comment.isUserCanEditOrDelete ?? false ? (ctx) => _onMorePressed(ctx, comment) : null,
           );
@@ -171,9 +169,12 @@ class _CommentListViewState extends State<_CommentListView> {
         LocaleKeys.commonEdit.tr(),
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.primary),
       ): () async {
+        // Навигатор берём до await: после возврата с экрана редактирования
+        // элемент списка мог пересоздаться, а шторку закрыть всё равно нужно.
+        final navigator = Navigator.of(context);
         final result = await widget.router.openCommentEdit(widget.animalId, comment: comment);
         if (result != null) cubit.onCommentEdited(result);
-        Navigator.of(context).pop();
+        if (navigator.mounted) navigator.pop();
       },
       Text(
         LocaleKeys.commonDelete.tr(),
@@ -202,7 +203,7 @@ class _CommentListViewState extends State<_CommentListView> {
     }
   }
 
-  Future<void> _onFilePressed(BuildContext context, AnimalNoteFile file) async {
+  Future<void> _onFilePressed(AnimalNoteFile file) async {
     final url = file.file;
     final fileName = file.filename;
 
@@ -221,7 +222,7 @@ class _CommentListViewState extends State<_CommentListView> {
       }
     }();
     if (localFile == null) {
-      _onError(context, LocaleKeys.commentDeletingFail.tr());
+      _onError(LocaleKeys.commentDeletingFail.tr());
       return;
     }
 
@@ -236,7 +237,7 @@ class _CommentListViewState extends State<_CommentListView> {
         break;
       default:
     }
-    if (errorMsg.isNotEmpty) _onError(context, errorMsg);
+    if (errorMsg.isNotEmpty) _onError(errorMsg);
   }
 
   Future<void> _onUrlPressed(String url) async {
@@ -244,8 +245,8 @@ class _CommentListViewState extends State<_CommentListView> {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
-  void _onError(BuildContext context, String? msg) {
-    if (msg == null || msg.isEmpty) return;
+  void _onError(String? msg) {
+    if (msg == null || msg.isEmpty || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 }

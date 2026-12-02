@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'dart:math';
 import 'package:localization/localization.dart';
 
@@ -20,9 +18,11 @@ const _shiftLastStartDate = Duration(days: 120);
 ///
 /// Владеет всем бизнес-состоянием ([PrescriptionEditState]) и логикой
 /// (загрузка по id, сборка и отправка назначения, добавление/удаление
-/// лекарств, выбор животного/лекарства через поиск, пикеры дат/времени,
-/// bottom-sheet дозировки). UI-контроллеры ([TabController],
-/// [TextEditingController]) остаются во [StatefulWidget] экрана.
+/// лекарств, дат и времён, выбор животного/лекарства через поиск).
+/// [BuildContext] сюда не попадает: пикеры дат/времени и шторку дозировки
+/// показывает `PrescriptionForm` и передаёт выбранное значение методами
+/// `add*`. UI-контроллеры ([TabController], [TextEditingController]) остаются
+/// во [StatefulWidget] экрана.
 ///
 /// Зависимости инъектятся через конструктор: репозиторий назначений
 /// ([Result], без DTO), порт навигации (поиск животного/препарата), порт
@@ -77,7 +77,7 @@ class PrescriptionEditCubit extends Cubit<PrescriptionEditState> {
   ///
   /// Возвращает сохранённое [Prescription] при успехе, либо `null` (ошибка
   /// показана через [state]) — виджет закрывает экран с результатом.
-  Future<Prescription?> submit({required String description, required BuildContext context}) async {
+  Future<Prescription?> submit({required String description}) async {
     if (_checkIsLoading) return null;
     Log.debug('PrescriptionEditCubit.submit isEdit=$isEdit');
 
@@ -215,7 +215,7 @@ class PrescriptionEditCubit extends Cubit<PrescriptionEditState> {
     return tabIndex >= 0 ? tabIndex : null;
   }
 
-  void onAnimalPressed(BuildContext context) {
+  void onAnimalPressed() {
     if (isEdit) {
       _showError(LocaleKeys.prescriptionCantChangeAnimalMsg.tr());
       return;
@@ -232,62 +232,50 @@ class PrescriptionEditCubit extends Cubit<PrescriptionEditState> {
     safeEmit(state.copyWith(treatmentPeriod: period));
   }
 
-  Future<void> pickStartDate(BuildContext context) async {
+  /// Границы и начальная дата пикера даты приёма: следующая после последней
+  /// выбранной (через день или неделю, по периодичности), иначе сегодня.
+  ({DateTime initial, DateTime first, DateTime last}) startDateBounds() {
     final now = DateTime.now();
     final dateShift = state.treatmentPeriod == TreatmentPeriod.weekly ? 7 : 1;
-    final initDate = state.daysList.isNotEmpty ? state.daysList.max.add(Duration(days: dateShift)) : now;
-    final result = await showDatePicker(
-      context: context,
-      initialDate: initDate,
-      firstDate: now.subtract(_shiftFirtsStartDate),
-      lastDate: now.add(_shiftLastStartDate),
+    final initial = state.daysList.isNotEmpty ? state.daysList.max.add(Duration(days: dateShift)) : now;
+    return (initial: initial, first: now.subtract(_shiftFirtsStartDate), last: now.add(_shiftLastStartDate));
+  }
+
+  /// Добавить дату приёма, выбранную в пикере.
+  void addStartDate(DateTime date) {
+    safeEmit(
+      state.copyWith(
+        daysList: List<DateTime>.from(state.daysList)
+          ..add(date)
+          ..sort(),
+      ),
     );
-    if (result != null) {
-      safeEmit(
-        state.copyWith(
-          daysList: List<DateTime>.from(state.daysList)
-            ..add(result)
-            ..sort(),
-        ),
-      );
-    }
   }
 
   void removeDate(int index) {
     safeEmit(state.copyWith(daysList: List<DateTime>.from(state.daysList)..removeAt(index)));
   }
 
-  Future<void> pickAtTime(BuildContext context, int index) async {
-    final result = await showTimePicker(context: context, initialTime: TimeOfDay.now());
-    if (result != null) {
-      safeEmit(
-        state.copyWith(
-          atTimeList: List<TimeOfDay>.from(state.atTimeList)
-            ..add(result)
-            ..sort(TimeOfDayX.timeSort),
-        ),
-      );
-    }
+  /// Добавить время приёма, выбранное в пикере.
+  void addAtTime(TimeOfDay time) {
+    safeEmit(
+      state.copyWith(
+        atTimeList: List<TimeOfDay>.from(state.atTimeList)
+          ..add(time)
+          ..sort(TimeOfDayX.timeSort),
+      ),
+    );
   }
 
   void removeTime(int index) {
     safeEmit(state.copyWith(atTimeList: List<TimeOfDay>.from(state.atTimeList)..removeAt(index)));
   }
 
-  Future<void> pickDrug(BuildContext context) async {
-    final drug = await _router.pickDrug();
-    if (drug == null) return;
+  /// Открыть поиск препарата; `null`, если пользователь ничего не выбрал.
+  Future<Drug?> pickDrug() => _router.pickDrug();
 
-    final dosage = await showModalBottomSheet<double>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (bsCtx) {
-        return BsDosage(drug: drug);
-      },
-    );
-
-    if (dosage == null) return;
-
+  /// Добавить препарат с дозировкой, введённой в шторке [BsDosage].
+  void addDrug(Drug drug, double dosage) {
     safeEmit(
       state.copyWith(
         drugs: List<PrescriptionDrug>.from(state.drugs)

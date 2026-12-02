@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:ui_kit/ui_kit.dart';
 import 'package:localization/localization.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -94,7 +92,7 @@ class _CommentEditViewState extends State<_CommentEditView> {
     return state.isSubmitting
         ? const SizedBox()
         : FloatingActionButton(
-            onPressed: () => _onSubmit(context),
+            onPressed: _onSubmit,
             backgroundColor: Theme.of(context).colorScheme.primary,
             child: Icon(Icons.send_rounded, color: Theme.of(context).colorScheme.onPrimary),
           );
@@ -178,7 +176,7 @@ class _CommentEditViewState extends State<_CommentEditView> {
               expands: true,
               maxLines: null,
               minLines: null,
-              onEditingComplete: () => _onSubmit(context),
+              onEditingComplete: _onSubmit,
             ),
           ),
         ],
@@ -186,7 +184,7 @@ class _CommentEditViewState extends State<_CommentEditView> {
     );
   }
 
-  Future<void> _onSubmit(BuildContext context) async {
+  Future<void> _onSubmit() async {
     final cubit = context.read<CommentEditCubit>();
     // Cubit возвращает null при ошибке (раньше — пробрасывал исключение);
     // сообщение пользователю остаётся прежним.
