@@ -39,6 +39,18 @@ jobs:
 
           GITLAB_URL="https://ACTIONS_GITHUB_MIRROR:${GL_TOKEN}@gitlab.acits.ru/nasha-priroda/acits-mobile.git"
 
+          # Хост недоступен (порт 443 не отвечает) — это не ошибка репозитория:
+          # три попытки push ждали бы по 135 с и красили каждый push на 8 минут.
+          # Пропускаем с предупреждением; зеркало полное, поэтому первый же push
+          # после возвращения хоста досинхронизирует всё пропущенное. Любой ответ
+          # сервера, включая 5xx, считается «хост жив» — дальше работает retry ниже.
+          if ! curl --silent --show-error --output /dev/null \
+                 --connect-timeout 15 --max-time 30 --retry 2 --retry-delay 5 --retry-connrefused \
+                 https://gitlab.acits.ru/; then
+            echo "::warning title=GitLab mirror skipped::gitlab.acits.ru не отвечает, зеркалирование пропущено. Следующий push досинхронизирует репозиторий."
+            exit 0
+          fi
+
           # checkout с fetch-depth:0 уже стянул все ветки (refs/remotes/origin/*) и теги;
           # --prune актуализирует их на случай удалений между checkout и этим шагом.
           # Теги тянем ФОРСОВЫМ refspec (+refs/tags/*), а не флагом --tags: при push
