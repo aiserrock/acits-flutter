@@ -16,14 +16,8 @@ class SearchState<T> extends Equatable {
     this.error,
   });
 
-  // ignore: prefer_const_constructors
-  factory SearchState.initial() => SearchState(
-    // ignore: prefer_const_literals_to_create_immutables
-    items: <T>[],
-    status: SearchStatus.success,
-    isReachedMax: false,
-    searchRequest: '',
-  );
+  factory SearchState.initial() =>
+      SearchState(items: <T>[], status: SearchStatus.success, isReachedMax: false, searchRequest: '');
 
   final Object? error;
   final List<T> items;

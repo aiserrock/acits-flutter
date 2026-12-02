@@ -203,7 +203,7 @@ lib/
 
 ## Localización
 
-La localización usa **easy_localization**. Las traducciones están en `assets/translations/en.json` y `assets/translations/ru.json`, y las claves se generan en `LocaleKeys` (`lib/generated/locale_keys.g.dart`). Tanto el inglés como el ruso están completos; el idioma de reserva (fallback) es `ru`.
+La localización usa **easy_localization**. Las traducciones están en `assets/translations/en.json` y `assets/translations/ru.json`, y las claves se generan en `LocaleKeys` (`modules/base/localization/lib/src/locale_keys.g.dart`). Tanto el inglés como el ruso están completos; el idioma de reserva (fallback) es `ru`.
 
 **No se permiten cadenas de texto codificadas de forma fija (hardcoded)** de cara al usuario en la interfaz.
 
@@ -213,8 +213,7 @@ Para añadir una cadena de texto:
 2. Regenera las claves:
 
    ```bash
-   fvm dart run easy_localization:generate \
-     -S assets/translations -O lib/generated -o locale_keys.g.dart -f keys
+   fvm dart run melos run l10n
    ```
 
 3. Úsala en el código:

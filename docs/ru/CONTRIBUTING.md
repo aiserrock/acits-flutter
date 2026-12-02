@@ -168,7 +168,7 @@ docs: update contributing guide for FVM 3.50
 
 - **Навигация — `go_router`** (`lib/navigation/app_router.dart`). Маршруты объявлены как константы в `AppRoutes`; сложные объекты передаются через `extra` и кодируются через `AppExtraCodec`. Не используйте императивные вызовы `Navigator` и именованные маршруты.
 
-- **Внедрение зависимостей — `get_it` + `injectable` 3.** `initDi()` вызывается в `main` перед `runApp`. Перезапускайте `build_runner` после изменения любой аннотации `@injectable`. **Не регистрируйте Cubit/BLoC в DI** — предоставляйте их через `BlocProvider` на уровне виджета экрана, а зависимости берите из `getIt` в конструкторе.
+- **Внедрение зависимостей — `get_it` + `injectable` 3.** `initDi()` вызывается в `main` перед `runApp`. Перезапускайте `build_runner` после изменения любой аннотации `@injectable`. **Не регистрируйте Cubit/BLoC в DI** — предоставляйте их через `BlocProvider` на уровне виджета экрана, а зависимости передавайте через конструктор. `getIt` читается только там, где собираются экраны (билдеры роутера в `modules/shell`), и никогда внутри Cubit или виджета.
 
 - **Сеть — Chopper + Dio,** сгенерированные из OpenAPI-спецификации в `doc/api/` в каталог `lib/gen/api/`. Никогда не редактируйте сгенерированные файлы вручную (`*.g.dart`, `*.chopper.dart`, `*.swagger.dart`). Для рукописных DTO используйте `@JsonSerializable` с `part '<name>.g.dart';`.
 
@@ -204,7 +204,7 @@ lib/
 
 ## Локализация
 
-Локализация использует **easy_localization**. Переводы находятся в `assets/translations/en.json` и `assets/translations/ru.json`, а ключи генерируются в `LocaleKeys` (`lib/gen/l10n/locale_keys.g.dart`). Английский и русский заполнены полностью; локаль по умолчанию (fallback) — `ru`.
+Локализация использует **easy_localization**. Переводы находятся в `assets/translations/en.json` и `assets/translations/ru.json`, а ключи генерируются в `LocaleKeys` (`modules/base/localization/lib/src/locale_keys.g.dart`). Английский и русский заполнены полностью; локаль по умолчанию (fallback) — `ru`.
 
 **Хардкод пользовательских строк** в UI недопустим.
 
@@ -214,8 +214,7 @@ lib/
 2. Перегенерируйте ключи:
 
    ```bash
-   fvm dart run easy_localization:generate \
-     -S assets/translations -O lib/gen/l10n -o locale_keys.g.dart -f keys
+   fvm dart run melos run l10n
    ```
 
 3. Используйте в коде:

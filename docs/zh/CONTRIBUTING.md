@@ -203,7 +203,7 @@ lib/
 
 ## 本地化
 
-本地化使用 **easy_localization**。翻译文件位于 `assets/translations/en.json` 和 `assets/translations/ru.json`，键值生成到 `LocaleKeys`（`lib/generated/locale_keys.g.dart`）。英语和俄语翻译均已完整，回退语言为 `ru`。
+本地化使用 **easy_localization**。翻译文件位于 `assets/translations/en.json` 和 `assets/translations/ru.json`，键值生成到 `LocaleKeys`（`modules/base/localization/lib/src/locale_keys.g.dart`）。英语和俄语翻译均已完整，回退语言为 `ru`。
 
 UI 中 **不允许存在硬编码的用户可见字符串**。
 
@@ -213,8 +213,7 @@ UI 中 **不允许存在硬编码的用户可见字符串**。
 2. 重新生成键值：
 
    ```bash
-   fvm dart run easy_localization:generate \
-     -S assets/translations -O lib/generated -o locale_keys.g.dart -f keys
+   fvm dart run melos run l10n
    ```
 
 3. 在代码中使用：

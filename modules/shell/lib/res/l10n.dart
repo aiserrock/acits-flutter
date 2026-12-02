@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 /// Конфигурация локализации приложения (easy_localization).
 ///
 /// Переводы лежат в `assets/translations/<locale>.json`, ключи —
-/// в `lib/gen/l10n/locale_keys.g.dart` (`LocaleKeys`), доступ через `.tr()`.
+/// в пакете `localization` (`LocaleKeys`, генерируется `melos run l10n`),
+/// доступ через `.tr()`.
 abstract final class L10n {
   const L10n._();
 

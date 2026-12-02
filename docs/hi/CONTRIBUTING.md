@@ -203,7 +203,7 @@ lib/
 
 ## स्थानीयकरण
 
-स्थानीयकरण **easy_localization** का उपयोग करता है। अनुवाद `assets/translations/en.json` और `assets/translations/ru.json` में रहते हैं, और keys को `LocaleKeys` (`lib/generated/locale_keys.g.dart`) में जनरेट किया जाता है। अंग्रेज़ी और रूसी दोनों पूर्ण हैं; फ़ॉलबैक locale `ru` है।
+स्थानीयकरण **easy_localization** का उपयोग करता है। अनुवाद `assets/translations/en.json` और `assets/translations/ru.json` में रहते हैं, और keys को `LocaleKeys` (`modules/base/localization/lib/src/locale_keys.g.dart`) में जनरेट किया जाता है। अंग्रेज़ी और रूसी दोनों पूर्ण हैं; फ़ॉलबैक locale `ru` है।
 
 UI में **कोई हार्डकोडेड यूज़र-फेसिंग स्ट्रिंग्स** की अनुमति नहीं है।
 
@@ -213,8 +213,7 @@ UI में **कोई हार्डकोडेड यूज़र-फे�
 2. keys को फिर से जनरेट करें:
 
    ```bash
-   fvm dart run easy_localization:generate \
-     -S assets/translations -O lib/generated -o locale_keys.g.dart -f keys
+   fvm dart run melos run l10n
    ```
 
 3. इसे कोड में उपयोग करें:

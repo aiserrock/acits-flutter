@@ -203,7 +203,7 @@ lib/
 
 ## التوطين (Localisation)
 
-يستخدم التوطين حزمة **easy_localization**. توجد الترجمات في `assets/translations/en.json` و`assets/translations/ru.json`، وتُولَّد المفاتيح في `LocaleKeys` (`lib/generated/locale_keys.g.dart`). كل من الإنجليزية والروسية مكتملتان، واللغة الاحتياطية (fallback) هي `ru`.
+يستخدم التوطين حزمة **easy_localization**. توجد الترجمات في `assets/translations/en.json` و`assets/translations/ru.json`، وتُولَّد المفاتيح في `LocaleKeys` (`modules/base/localization/lib/src/locale_keys.g.dart`). كل من الإنجليزية والروسية مكتملتان، واللغة الاحتياطية (fallback) هي `ru`.
 
 **لا يُسمح بأي نصوص ظاهرة للمستخدم مكتوبة مباشرة (hardcoded)** في واجهة المستخدم.
 
@@ -213,8 +213,7 @@ lib/
 2. أعد توليد المفاتيح:
 
    ```bash
-   fvm dart run easy_localization:generate \
-     -S assets/translations -O lib/generated -o locale_keys.g.dart -f keys
+   fvm dart run melos run l10n
    ```
 
 3. استخدمه في الكود:

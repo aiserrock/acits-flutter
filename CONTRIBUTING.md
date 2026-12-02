@@ -180,7 +180,7 @@ docs: update contributing guide for FVM 3.50
 
 - **Navigation uses `go_router`** with per-feature `RouterService` interfaces (a feature never imports go_router or app routes — the root implements its contract and injects it). Routes carry identity through **path/query params, not `extra`** (a browser reload / shared URL must reconstruct the screen). `extra` is allowed only as an optional in-memory cache hint with an `id`-based fallback load. Do not use imperative `Navigator` calls or named-route strings.
 
-- **Dependency injection uses `get_it` + `injectable` 3.** `initDi()` runs inside the `AppTask` startup pipeline before `runApp`. Re-run `build_runner` after touching any `@injectable` annotation. **Do not register Cubits/BLoCs in DI** — provide them via `BlocProvider` at the screen widget and pull their dependencies from `getIt` in the constructor.
+- **Dependency injection uses `get_it` + `injectable` 3.** `initDi()` runs inside the `AppTask` startup pipeline before `runApp`. Re-run `build_runner` after touching any `@injectable` annotation. **Do not register Cubits/BLoCs in DI** — provide them via `BlocProvider` at the screen widget and pass their dependencies through the constructor. `getIt` is read only where screens are assembled (the router builders in `modules/shell`), never inside a Cubit or a widget.
 
 - **Networking uses a single dio client behind a ports-and-adapters API layer** in `modules/base/core` (the `api/` half). Features and repositories depend on stable `abstract <Feature>ApiPort` interfaces speaking OUR DTOs (`modules/base/core/lib/api/ports/dto/`); the generated `swagger_parser` client lives only in `modules/base/core/lib/api/adapters/` and never leaks upward. **DTO containment rule:** DTOs exist only inside `core/api` and repository implementations — repositories map DTO → domain entity via a `Transformable<T>` mapper and return `Result<Failure, T>`. There is no chopper. Never hand-edit generated files. For hand-written DTOs use `@JsonSerializable` with `part '<name>.g.dart';`.
 
@@ -257,7 +257,7 @@ The endpoint ritual is mechanical:
 
 ## Localisation
 
-Localisation uses **easy_localization**. Translations live in `assets/translations/en.json` and `assets/translations/ru.json`, and keys are generated into `LocaleKeys` (`lib/gen/l10n/locale_keys.g.dart`). Both English and Russian are complete; the fallback locale is `ru`.
+Localisation uses **easy_localization**. Translations live in `assets/translations/en.json` and `assets/translations/ru.json`, and keys are generated into `LocaleKeys` (`modules/base/localization/lib/src/locale_keys.g.dart`). Both English and Russian are complete; the fallback locale is `ru`.
 
 **No hardcoded user-facing strings** are allowed in the UI.
 
@@ -267,8 +267,7 @@ To add a string:
 2. Regenerate the keys:
 
    ```bash
-   fvm dart run easy_localization:generate \
-     -S assets/translations -O lib/gen/l10n -o locale_keys.g.dart -f keys
+   fvm dart run melos run l10n
    ```
 
 3. Use it in code:
