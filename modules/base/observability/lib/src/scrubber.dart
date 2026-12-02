@@ -10,6 +10,9 @@ abstract final class Scrubber {
     r'''(password|passwd|re_password|token|access|refresh|secret|authorization)(["']?\s*[:=]\s*["']?)[^"'\s,}&]+''',
     caseSensitive: false,
   );
+  // Password reset link: `.../reset-password/confirm/<uidb64>/<token>/`. The
+  // one-time token sits in the path, so stripping the query does not remove it.
+  static final _resetLink = RegExp(r'''(reset-password/confirm/)[^\s?#"']+''', caseSensitive: false);
   static final _phone = RegExp(r'(?<![\w.])\+?\d[\d\s()-]{8,}\d(?![\w.])');
 
   static const _sensitiveKeys = {'authorization', 'cookie', 'set-cookie', 'x-api-key', 'proxy-authorization'};
@@ -17,6 +20,7 @@ abstract final class Scrubber {
   /// [input] with e-mails, tokens, credentials and phone numbers replaced.
   static String text(String input) => input
       .replaceAll(_jwt, redacted)
+      .replaceAllMapped(_resetLink, (m) => '${m[1]}$redacted')
       .replaceAll(_bearer, 'Bearer $redacted')
       .replaceAllMapped(_secretPair, (m) => '${m[1]}${m[2]}$redacted')
       .replaceAll(_email, redacted)

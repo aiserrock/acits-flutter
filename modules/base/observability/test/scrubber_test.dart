@@ -24,6 +24,13 @@ void main() {
       expect(Scrubber.text('phone +7 (912) 345-67-89 saved'), isNot(contains('345')));
     });
 
+    test('removes the uid and token of a password reset link', () {
+      expect(
+        Scrubber.text('open https://app.example/api/v1/users/reset-password/confirm/MTIz/c9x3k1-9f8e7d6c5b4a/ now'),
+        'open https://app.example/api/v1/users/reset-password/confirm/[redacted] now',
+      );
+    });
+
     test('leaves ordinary diagnostics readable', () {
       const message = 'Animal attributes loaded: count=12 shelterId=50';
       expect(Scrubber.text(message), message);
@@ -44,6 +51,13 @@ void main() {
       expect(
         Scrubber.url('https://app.example/api/v1/users/verify-email/?token=secret&email=a@b.c'),
         'https://app.example/api/v1/users/verify-email/',
+      );
+    });
+
+    test('removes the uid and token of a password reset link', () {
+      expect(
+        Scrubber.url('https://app.example/api/v1/users/reset-password/confirm/MTIz/c9x3k1-9f8e7d6c5b4a/?utm=mail'),
+        'https://app.example/api/v1/users/reset-password/confirm/[redacted]',
       );
     });
   });
