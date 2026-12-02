@@ -46,8 +46,12 @@ class _MockExporter extends Mock implements DocExporterPort {}
 
 class _MockPdfjsReady extends Mock implements PdfjsReadyPort {}
 
+class _MockDocumentRepository extends Mock implements DocumentRepository {}
+
 /// Records the animals whose card was requested; the fetch itself fails (no network).
 class _FakeAnimalService extends AnimalService {
+  _FakeAnimalService() : super(_MockDocumentRepository());
+
   final requested = <int>[];
 
   @override

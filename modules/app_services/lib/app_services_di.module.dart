@@ -64,7 +64,6 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i558.FlutterSecureStorage>(() => secureStorageRegister.createSp());
     gh.factory<_i614.PreferenceStorage>(() => _i614.PreferenceStorage());
     await gh.factoryAsync<_i460.SharedPreferences>(() => sharedPreferenceRegister.createSp(), preResolve: true);
-    gh.singleton<_i911.AnimalService>(() => _i911.AnimalService());
     gh.singleton<_i542.DeepLinkService>(() => _i542.DeepLinkService());
     gh.factory<_i372.SessionInvalidator>(() => const _i299.AuthServiceSessionInvalidator());
     gh.factory<_i249.PdfjsReadyPort>(() => const _i428.AppPdfjsReady());
@@ -149,8 +148,11 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
       instanceName: 'acitsApiTokenAuthed',
       registerFor: {_prod},
     );
+    gh.factory<_i995.StaffApiPort>(
+      () => acitsApiRegister.staffApiPort(gh<_i995.ApplicantsClient>(), gh<_i995.CuratorsClient>()),
+      registerFor: {_prod},
+    );
     gh.factory<_i616.AnimalRemoteDataSource>(() => animalsRegister.animalRemoteDataSource(gh<_i995.AnimalApiPort>()));
-    gh.factory<_i1007.CommentFileOpener>(() => _i118.FileServiceCommentFileOpener(gh<_i589.FileService>()));
     gh.factory<_i995.PrescriptionApiPort>(
       () => acitsApiRegister.prescriptionApiPort(
         gh<_i361.Dio>(instanceName: 'acitsApi'),
@@ -159,15 +161,12 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
       ),
       registerFor: {_prod},
     );
+    gh.factory<_i1007.CommentFileOpener>(() => _i118.FileServiceCommentFileOpener(gh<_i589.FileService>()));
     gh.factory<_i995.ProfileApiPort>(
       () => acitsApiRegister.profileApiPort(gh<_i361.Dio>(instanceName: 'acitsApi'), gh<_i995.UsersClient>()),
       registerFor: {_prod},
     );
     gh.factory<_i616.AnimalRepository>(() => animalsRegister.animalRepository(gh<_i616.AnimalRemoteDataSource>()));
-    gh.factory<_i995.StaffApiPort>(
-      () => acitsApiRegister.staffApiPort(gh<_i995.ApplicantsClient>(), gh<_i995.CuratorsClient>()),
-      registerFor: {_prod},
-    );
     gh.factory<_i995.AuthApiPort>(
       () => acitsApiRegister.authApiPort(
         gh<_i361.Dio>(instanceName: 'acitsApiGuest'),
@@ -220,6 +219,7 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
         gh<_i857.PrescriptionTypeLabels>(),
       ),
     );
+    gh.singleton<_i911.AnimalService>(() => _i911.AnimalService(gh<_i249.DocumentRepository>()));
     gh.singleton<_i20.StaffService>(() => applicantsRegister.staffService(gh<_i20.StaffRepository>()));
     gh.singleton<_i857.PrescriptionService>(
       () => prescriptionsRegister.prescriptionService(gh<_i857.PrescriptionRepository>()),
