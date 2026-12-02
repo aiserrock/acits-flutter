@@ -74,7 +74,10 @@ class _PhotoGalleryViewState extends State<_PhotoGalleryView> {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text('Choose the photos', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        title: Text(
+          LocaleKeys.galleryChoosePhotos.tr(),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
         centerTitle: true,
       ),
       floatingActionButton: BlocBuilder<PhotoGalleryCubit, PhotoGalleryState>(

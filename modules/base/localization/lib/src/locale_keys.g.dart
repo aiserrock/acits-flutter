@@ -115,6 +115,11 @@ abstract class  LocaleKeys {
   static const commonYear = 'commonYear';
   static const curatorAdd = 'curatorAdd';
   static const curatorEdit = 'curatorEdit';
+  static const docViewerDownload = 'docViewerDownload';
+  static const docViewerRotate = 'docViewerRotate';
+  static const docViewerTitle = 'docViewerTitle';
+  static const docViewerZoomIn = 'docViewerZoomIn';
+  static const docViewerZoomOut = 'docViewerZoomOut';
   static const drugsEmptyState = 'drugsEmptyState';
   static const drugsStock = 'drugsStock';
   static const errorAuthFail = 'errorAuthFail';
@@ -129,6 +134,7 @@ abstract class  LocaleKeys {
   static const errorTimeoutFail = 'errorTimeoutFail';
   static const errorTimeoutFailMsg = 'errorTimeoutFailMsg';
   static const feedbackMailSubject = 'feedbackMailSubject';
+  static const galleryChoosePhotos = 'galleryChoosePhotos';
   static const legalLicenses = 'legalLicenses';
   static const legalPrivacyPolicy = 'legalPrivacyPolicy';
   static const legalSection = 'legalSection';
@@ -177,6 +183,7 @@ abstract class  LocaleKeys {
   static const prescriptionCurrent = 'prescriptionCurrent';
   static const prescriptionDaily = 'prescriptionDaily';
   static const prescriptionDate = 'prescriptionDate';
+  static const prescriptionDosage = 'prescriptionDosage';
   static const prescriptionDrug = 'prescriptionDrug';
   static const prescriptionPast = 'prescriptionPast';
   static const prescriptionPickAnimalMsg = 'prescriptionPickAnimalMsg';
@@ -200,9 +207,12 @@ abstract class  LocaleKeys {
   static const regEmployee = 'regEmployee';
   static const regFathersName = 'regFathersName';
   static const regFieldEmptyError = 'regFieldEmptyError';
+  static const regFirstNameHint = 'regFirstNameHint';
   static const regGuest = 'regGuest';
   static const regHaveAccount = 'regHaveAccount';
+  static const regLastNameHint = 'regLastNameHint';
   static const regLeast8Symbols = 'regLeast8Symbols';
+  static const regMiddleNameHint = 'regMiddleNameHint';
   static const regNeedConfirmPolicy = 'regNeedConfirmPolicy';
   static const regOrg = 'regOrg';
   static const regOrgName = 'regOrgName';
