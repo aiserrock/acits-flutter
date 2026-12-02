@@ -60,7 +60,6 @@ abstract class  LocaleKeys {
   static const animalStatus = 'animalStatus';
   static const animalStatusAndJoin = 'animalStatusAndJoin';
   static const animalTransferAct = 'animalTransferAct';
-  static const animalUploadAct = 'animalUploadAct';
   static const animalWeight = 'animalWeight';
   static const animalsEmptyState = 'animalsEmptyState';
   static const aninmalSize = 'aninmalSize';
@@ -77,16 +76,13 @@ abstract class  LocaleKeys {
   static const commentTitleNew = 'commentTitleNew';
   static const common = 'common';
   static const commonAccept = 'commonAccept';
-  static const commonAdd = 'commonAdd';
   static const commonAnimals = 'commonAnimals';
   static const commonBack = 'commonBack';
   static const commonBegin = 'commonBegin';
   static const commonCalendar = 'commonCalendar';
   static const commonCancel = 'commonCancel';
   static const commonClose = 'commonClose';
-  static const commonDay = 'commonDay';
   static const commonDelete = 'commonDelete';
-  static const commonDidNotImpl = 'commonDidNotImpl';
   static const commonDone = 'commonDone';
   static const commonDrugs = 'commonDrugs';
   static const commonEdit = 'commonEdit';
@@ -95,8 +91,6 @@ abstract class  LocaleKeys {
   static const commonErrorStubTitle = 'commonErrorStubTitle';
   static const commonErrorTryAgainMessage = 'commonErrorTryAgainMessage';
   static const commonLanguage = 'commonLanguage';
-  static const commonLoading = 'commonLoading';
-  static const commonMonth = 'commonMonth';
   static const commonNDays = 'commonNDays';
   static const commonNMonth = 'commonNMonth';
   static const commonNYears = 'commonNYears';
@@ -112,7 +106,6 @@ abstract class  LocaleKeys {
   static const commonSort = 'commonSort';
   static const commonToday = 'commonToday';
   static const commonWarning = 'commonWarning';
-  static const commonYear = 'commonYear';
   static const curatorAdd = 'curatorAdd';
   static const curatorEdit = 'curatorEdit';
   static const docViewerDownload = 'docViewerDownload';
@@ -137,7 +130,6 @@ abstract class  LocaleKeys {
   static const galleryChoosePhotos = 'galleryChoosePhotos';
   static const legalLicenses = 'legalLicenses';
   static const legalPrivacyPolicy = 'legalPrivacyPolicy';
-  static const legalSection = 'legalSection';
   static const legalTerms = 'legalTerms';
   static const loginAuthorizeError = 'loginAuthorizeError';
   static const loginDescribeMsg = 'loginDescribeMsg';
@@ -147,11 +139,9 @@ abstract class  LocaleKeys {
   static const loginLoginLabel = 'loginLoginLabel';
   static const loginPassLabel = 'loginPassLabel';
   static const loginToRegistration = 'loginToRegistration';
-  static const mainAddAppointments = 'mainAddAppointments';
   static const mainAnimal = 'mainAnimal';
   static const mainAppoinment = 'mainAppoinment';
   static const mainAppoinmentAuthor = 'mainAppoinmentAuthor';
-  static const mainAppointments = 'mainAppointments';
   static const mainEmptyState = 'mainEmptyState';
   static const mainTitle = 'mainTitle';
   static const onboardingDrugsMsg = 'onboardingDrugsMsg';
@@ -223,7 +213,6 @@ abstract class  LocaleKeys {
   static const regRegisterRejectTitle = 'regRegisterRejectTitle';
   static const regTUPmsg = 'regTUPmsg';
   static const regTUPtitle = 'regTUPtitle';
-  static const regTitle = 'regTitle';
   static const regUser = 'regUser';
   static const regUserRole = 'regUserRole';
   static const regWriteCity = 'regWriteCity';
@@ -257,9 +246,6 @@ abstract class  LocaleKeys {
   static const sortTimeDesc = 'sortTimeDesc';
   static const sortYoung = 'sortYoung';
   static const themeDark = 'themeDark';
-  static const themeLight = 'themeLight';
-  static const themeSectionTitle = 'themeSectionTitle';
-  static const themeSystem = 'themeSystem';
   static const updateAction = 'updateAction';
   static const updateLater = 'updateLater';
   static const updateRecommendedMsg = 'updateRecommendedMsg';
