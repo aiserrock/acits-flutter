@@ -71,7 +71,14 @@ case "${1:-}" in
   analyze) analyze ;;
   test) run_tests ;;
   goldens) shift; goldens "$@" ;;
-  all) format_check && analyze && run_tests ;;
+  # One call per line, not an `&&` chain: inside a chain bash ignores `set -e`
+  # in the called functions, so a failed analysis or test run would be hidden
+  # by whatever command came after it.
+  all)
+    format_check
+    analyze
+    run_tests
+    ;;
   *)
     echo "usage: $0 {format|format-check|analyze|test|goldens|all}" >&2
     exit 64
