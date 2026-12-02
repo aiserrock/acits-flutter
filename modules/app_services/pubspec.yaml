@@ -12,8 +12,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
-
+  material_ui: ^1.12.0
   # Foundation packages.
   util:
     path: ../base/util
@@ -43,8 +42,7 @@ dependencies:
     path: ../media
 
   # Context-less navigation (logout/deeplink) resolves GoRouter from getIt.
-  go_router: ^18.1.4
-
+  go_router: ^18.1.5
   # DI.
   injectable: ^3.0.0
   get_it: ^9.2.1
