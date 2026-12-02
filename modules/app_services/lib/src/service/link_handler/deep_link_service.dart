@@ -33,11 +33,6 @@ class DeepLinkService implements Disposable, AuthDeepLinkHandler {
   /// Линк, с которым было запущено приложение
   Future<String?> getInitialLink() => _instance.getInitialLinkString();
 
-  /// Последний полученный приложением линк
-  // TODO(migration): app_links 7.x убрал getLatestAppLinkString.
-  //  Для получения последующих линков используйте подписку на [stringLinkStream].
-  Future<String?> getLatestLink() => _instance.getInitialLinkString();
-
   /// Однократно получить и сбросить линк, с которым было запущено приложение
   @override
   String? getResetInitLink() {

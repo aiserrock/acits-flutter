@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:animals/animals.dart';
 import 'package:app_services/app_services.dart';
 import 'package:shell/shell.dart';
@@ -256,23 +254,28 @@ class _ConnectionCardState extends State<_ConnectionCard> {
               const SizedBox(height: 8.0),
               Center(child: Text('Endpoint', style: Theme.of(context).textTheme.titleMedium)),
               const SizedBox(height: 8.0),
-              // Контуры окружений.
-              ..._domainUrlList.asMap().entries.map(
-                (entry) => RadioListTile<int>(
-                  value: entry.key,
-                  groupValue: _domainIndex,
-                  onChanged: _onDomainChanged,
-                  title: Text(entry.value),
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-              // Custom URL (mockoon / динамический стенд).
-              RadioListTile<int>(
-                value: _customDomainIndex,
+              RadioGroup<int>(
                 groupValue: _domainIndex,
                 onChanged: _onDomainChanged,
-                title: const Text('Custom (mockoon)'),
-                contentPadding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Контуры окружений.
+                    ..._domainUrlList.asMap().entries.map(
+                      (entry) => RadioListTile<int>(
+                        value: entry.key,
+                        title: Text(entry.value),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    // Custom URL (mockoon / динамический стенд).
+                    const RadioListTile<int>(
+                      value: _customDomainIndex,
+                      title: Text('Custom (mockoon)'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 16.0, right: 8.0),
