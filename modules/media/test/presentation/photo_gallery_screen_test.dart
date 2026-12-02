@@ -2,11 +2,14 @@ import 'package:animals/animals.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:media/domain/domain.dart' show ImageBytesLoader;
 import 'package:media/presentation/photo_gallery/photo_gallery.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:util/util.dart';
 
 class _MockRepo extends Mock implements AnimalRepository {}
+
+class _MockLoader extends Mock implements ImageBytesLoader {}
 
 class _FakeShelter implements CurrentShelterProvider {
   @override
@@ -32,7 +35,12 @@ Future<void> _pumpGallery(WidgetTester tester, Size size) async {
 
   await tester.pumpWidget(
     MaterialApp(
-      home: PhotoGalleryScreen(animalId: 501, repository: repo, shelterProvider: _FakeShelter()),
+      home: PhotoGalleryScreen(
+        animalId: 501,
+        repository: repo,
+        shelterProvider: _FakeShelter(),
+        imageLoader: _MockLoader(),
+      ),
     ),
   );
   await tester.pump();

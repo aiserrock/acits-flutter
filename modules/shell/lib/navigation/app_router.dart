@@ -330,6 +330,7 @@ GoRouter createAppRouter({
           animalId: int.parse(state.pathParameters['animalId']!),
           repository: getIt<AnimalRepository>(),
           shelterProvider: getIt<CurrentShelterProvider>(),
+          imageLoader: getIt<ImageBytesLoader>(),
         ),
       ),
       GoRoute(

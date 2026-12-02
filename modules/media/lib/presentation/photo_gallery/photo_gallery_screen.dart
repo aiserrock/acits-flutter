@@ -28,17 +28,19 @@ class PhotoGalleryScreen extends StatelessWidget {
     required this.animalId,
     required this.repository,
     required this.shelterProvider,
+    required this.imageLoader,
     super.key,
   });
 
   final int animalId;
   final AnimalRepository repository;
   final CurrentShelterProvider shelterProvider;
+  final ImageBytesLoader imageLoader;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => PhotoGalleryCubit(repository, shelterProvider, animalId: animalId),
+      create: (_) => PhotoGalleryCubit(repository, shelterProvider, imageLoader, animalId: animalId),
       child: const _PhotoGalleryView(),
     );
   }
