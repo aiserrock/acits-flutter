@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:util/util.dart';
 import 'package:animals/animals.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image/image.dart' as image_util;
@@ -23,13 +22,14 @@ final _galleryImageSet = MediaAssets.galleryAvatars;
 /// добавления фото и сохранения. UI-контроллеры (Scaffold/Scroll) остаются во
 /// [StatefulWidget] экрана.
 class PhotoGalleryCubit extends Cubit<PhotoGalleryState> {
-  PhotoGalleryCubit(this._repository, this._shelterProvider, {required this.animalId})
+  PhotoGalleryCubit(this._repository, this._shelterProvider, this._imageLoader, {required this.animalId})
     : super(const PhotoGalleryState.loading()) {
     _init();
   }
 
   final AnimalRepository _repository;
   final CurrentShelterProvider _shelterProvider;
+  final ImageBytesLoader _imageLoader;
 
   /// ID животного, чьи фотографии редактируются.
   final int animalId;
@@ -125,25 +125,12 @@ class PhotoGalleryCubit extends Cubit<PhotoGalleryState> {
     safeEmit(state.copyWith(data: DataState.content(updated), isSelectorChanged: true));
   }
 
-  /// Докачивает байты изображения по [url] (кроссплатформенно, с CORS-прокси
-  /// для web). Возвращает null при ошибке.
+  /// Докачивает байты изображения по [url] (с CORS-прокси для web) через
+  /// [ImageBytesLoader]. Возвращает null при ошибке.
   Future<Uint8List?> _downloadImageBytes(String? url) async {
     final proxied = UrlCorsProxy.add(url);
     if (proxied == null || proxied.isEmpty) return null;
-    try {
-      // Отдельный «голый» Dio: presigned S3-URL самодостаточен, интерцепторы и
-      // API-база основного клиента здесь только помешали бы.
-      final resp = await Dio().get<List<int>>(proxied, options: Options(responseType: ResponseType.bytes));
-      final data = resp.data;
-      if (resp.statusCode != 200 || data == null) {
-        Log.warning('Download image failed: ${resp.statusCode} $url');
-        return null;
-      }
-      return Uint8List.fromList(data);
-    } catch (e, s) {
-      Log.error('Download image error', e, s);
-      return null;
-    }
+    return _imageLoader.load(proxied);
   }
 
   /// Количество выбранных изображений в текущем состоянии.

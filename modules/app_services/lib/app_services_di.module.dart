@@ -67,6 +67,7 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i542.DeepLinkService>(() => _i542.DeepLinkService());
     gh.factory<_i372.SessionInvalidator>(() => const _i299.AuthServiceSessionInvalidator());
     gh.factory<_i249.PdfjsReadyPort>(() => const _i428.AppPdfjsReady());
+    gh.factory<_i249.ImageBytesLoader>(() => _i428.DioImageBytesLoader());
     gh.factory<_i372.TokenRefresher>(() => const _i299.AuthServiceTokenRefresher());
     gh.factory<_i609.DocumentExportService>(() => _i11.DocumentExportServiceBridge());
     gh.factory<_i249.DocExporterPort>(() => _i428.AppDocExporter());

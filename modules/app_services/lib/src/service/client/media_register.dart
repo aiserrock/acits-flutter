@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:core/domain.dart' show Failure, Result, Shelter;
 import 'package:animals/animals.dart' show AnimalRepository, CurrentShelterProvider;
 import 'package:applicants/applicants.dart' show StaffService;
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:media/media.dart';
 import 'package:prescriptions/prescriptions.dart' show PrescriptionService;
+import 'package:util/util.dart' show Log;
 
 import 'package:app_services/src/service/auth/auth_service.dart';
 import 'package:app_services/src/service/document/doc_exporter/doc_exporter.dart';
@@ -68,6 +70,32 @@ class AppPdfjsReady implements PdfjsReadyPort {
 
   @override
   Future<void> ensure() => PdfjsReady.ensure();
+}
+
+/// Реализация порта [ImageBytesLoader]: отдельный «голый» Dio. Presigned
+/// S3-URL самодостаточен, интерцепторы и API-база основного клиента здесь
+/// только помешали бы.
+@Injectable(as: ImageBytesLoader)
+class DioImageBytesLoader implements ImageBytesLoader {
+  DioImageBytesLoader() : _dio = Dio();
+
+  final Dio _dio;
+
+  @override
+  Future<Uint8List?> load(String url) async {
+    try {
+      final resp = await _dio.get<List<int>>(url, options: Options(responseType: ResponseType.bytes));
+      final data = resp.data;
+      if (resp.statusCode != 200 || data == null) {
+        Log.warning('Download image failed: ${resp.statusCode}');
+        return null;
+      }
+      return Uint8List.fromList(data);
+    } catch (e, s) {
+      Log.error('Download image error', e, s);
+      return null;
+    }
+  }
 }
 
 /// Текущий приют и список всех приютов из [AuthService] для generic-поиска
