@@ -101,6 +101,12 @@ fvm dart <команда>
    fvm flutter run -t lib/main.dart --flavor prod
    ```
 
+7. **По желанию: включите pre-commit хук.** Он запускает ту же проверку формата, что и CI, когда в коммите есть Dart-файлы, и джоба Lint не падает на форматировании:
+
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+
 ---
 
 ## Модель ветвления
@@ -241,6 +247,8 @@ acits_flutter/
   fvm flutter test test/unit/path/to/foo_test.dart
   fvm flutter test --name "description substring"
   ```
+
+- **Ключи виджетов для тестов** — константы рядом с экранами (`AuthTestKeys` в `auth`), общие для виджет-тестов и сценариев Patrol. Не набирайте ту же строку ключа в тесте.
 
 - **End-to-end тесты** используют **Patrol** (`integration_test/`, настройки в блоке `patrol:` файла `pubspec.yaml`):
 

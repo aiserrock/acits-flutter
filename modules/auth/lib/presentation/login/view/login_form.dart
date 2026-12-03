@@ -9,6 +9,7 @@ import 'package:formz/formz.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'package:auth/domain/domain.dart';
+import 'package:auth/presentation/auth_test_keys.dart';
 import 'package:auth/presentation/login/login.dart';
 import 'package:auth/presentation/login/view/password_reset_sheet.dart';
 
@@ -138,7 +139,7 @@ class _NameInput extends StatelessWidget {
                 previous.name != current.name || previous.focusTarget != current.focusTarget,
             builder: (_, state) {
               return TextField(
-                key: const Key('loginFormNameInputTextField'),
+                key: AuthTestKeys.loginName,
                 autofillHints: const [AutofillHints.email],
                 decoration: InputDecoration(
                   errorText: state.name.isNotValid ? '' : null,
@@ -198,7 +199,7 @@ class _PasswordInput extends StatelessWidget {
                 previous.focusTarget != current.focusTarget,
             builder: (_, state) {
               return TextField(
-                key: const Key('loginFormPassInputTextField'),
+                key: AuthTestKeys.loginPassword,
                 focusNode: passNode,
                 autofillHints: const [AutofillHints.password],
                 decoration: InputDecoration(

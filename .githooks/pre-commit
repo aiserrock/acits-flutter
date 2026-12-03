@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Formats check before a commit: the same command CI's Lint job runs, so a
+# commit that passes here cannot fail Lint on formatting.
+#
+# Enable once per clone:   git config core.hooksPath .githooks
+# Skip for one commit:     git commit --no-verify
+#
+# Analysis and tests are left to `melos run check-all`: they take minutes and
+# would make every commit slow.
+set -euo pipefail
+
+# Only when Dart files are part of the commit.
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -q '\.dart$'; then
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+if ! tool/ci/gate.sh format-check >/dev/null 2>&1; then
+  echo "pre-commit: unformatted Dart code. Run 'fvm dart run melos run format' and stage the result." >&2
+  exit 1
+fi

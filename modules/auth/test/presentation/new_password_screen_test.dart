@@ -42,8 +42,8 @@ void main() {
     );
 
     Future<void> fill(WidgetTester tester, String password, String repeat) async {
-      await tester.enterText(find.byKey(const Key('newPassword')), password);
-      await tester.enterText(find.byKey(const Key('repeatPassword')), repeat);
+      await tester.enterText(find.byKey(AuthTestKeys.newPassword), password);
+      await tester.enterText(find.byKey(AuthTestKeys.repeatPassword), repeat);
       await tester.tap(find.byType(PrimaryButton));
       await tester.pumpAndSettle();
     }
