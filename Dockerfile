@@ -1,7 +1,17 @@
-# cirrusci/flutter is unmaintained and its pinned 3.3.1 tag predates the SDK
-# this project needs (.fvmrc / CI pin: 3.50.0). ghcr.io/cirruslabs/flutter is
-# the maintained successor image, tagged after the Flutter SDK version.
-FROM ghcr.io/cirruslabs/flutter:3.50.0 AS build
+# The Flutter SDK is cloned at the tag the project pins (.fvmrc, the CI
+# workflows: 3.50.0). Prebuilt Flutter images lag behind stable releases: the
+# one used here before had no 3.50.0 tag, so the image could not be built.
+# FLUTTER_VERSION must stay equal to .fvmrc.
+FROM debian:bookworm-slim AS build
+ARG FLUTTER_VERSION=3.50.0
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git /opt/flutter
+ENV PATH="/opt/flutter/bin:${PATH}"
+RUN git config --global --add safe.directory /opt/flutter \
+    && flutter config --no-analytics \
+    && flutter precache --web
 WORKDIR /usr/src/app
 COPY . .
 RUN flutter pub get
