@@ -34,6 +34,7 @@ dart_sources() {
     ! -name '*.gen.dart' \
     ! -name 'locale_keys.g.dart' \
     ! -name 'firebase_options.dart' \
+    ! -name 'test_bundle.dart' \
     ! -path '*/generated/*' \
     ! -path '*/.dart_tool/*' \
     ! -path '*/build/*' \

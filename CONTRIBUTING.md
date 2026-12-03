@@ -327,6 +327,12 @@ To add a string:
   patrol test --flavor dev
   ```
 
+  Against the local mock server, with no back end needed (starts Mockoon, points the dev build at it, runs every scenario on the booted Android emulator; the weekly **E2E** workflow runs the same script):
+
+  ```bash
+  tool/ci/e2e_mock.sh
+  ```
+
 New features should ship with tests. Bug fixes should include a regression test where practical.
 
 ---

@@ -41,6 +41,21 @@ fvm flutter run -t test/dev/main.dart --flavor dev --dart-define=ACITS_API_URL=h
 Адрес по умолчанию задаёт `test/dev/env/env_register.dart` (контур dev-0), список контуров —
 `AcitsEnvUrls` в `modules/app_services/lib/src/domain/env.dart`.
 
+## Сценарии Patrol против мока
+
+```bash
+tool/ci/e2e_mock.sh                                              # все сценарии
+tool/ci/e2e_mock.sh --target integration_test/auth_login_test.dart
+```
+
+Скрипт поднимает мок из `mockoon/mockoon.json`, направляет на него dev-сборку и гоняет
+сценарии из `integration_test/` на запущенном Android-эмуляторе, после прогона мок
+останавливает. Нужны Node.js (npx) и `patrol_cli`. Тот же скрипт раз в неделю запускает
+workflow **E2E** (`.github/workflows/e2e.yml`).
+
+Сценарии рассчитаны на телефонный эмулятор: на планшете нижнюю панель сменяет боковая.
+Отдельное разрешение на HTTP не требуется — dev-сборка ходит на `10.0.2.2` как есть.
+
 ## Переключение между организациями
 
 Приложение шлёт заголовок `x-current-shelter: <id>` на все запросы данных.
@@ -137,9 +152,11 @@ bad_shelter + 500; и т.д. Всего ~317 error-вариантов на 79 м
   заявитель `211`, назначения `611..614`, передержчики `711/712`, усыновления `831`,
   передержки `841`, выпуски `851`. Багира `2002` ↔ заявитель Екатерина `211`.
 - Диапазоны id не пересекаются между приютами.
-- Связи проброшены в деталку животного: поля `adoption`/`overstay`/`release` заполнены
-  у соответствующих животных (ATTACHED → adoption, OVEREXPOSURE → overstay,
-  PREPARING_TO_RELEASE → release).
+- Связи проброшены в деталку животного: поля `adoption`/`overstay`/`release` у
+  соответствующих животных (ATTACHED → adoption, OVEREXPOSURE → overstay,
+  PREPARING_TO_RELEASE → release) содержат ссылку на вложенную запись, например
+  `/api/v1/animals/1004/adoptions/801/` — так их описывает схема API (`format: uri`).
+  Сама запись отдаётся вложенным маршрутом.
 
 ## Картинки
 

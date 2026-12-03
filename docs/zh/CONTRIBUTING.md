@@ -257,6 +257,12 @@ UI 中 **不允许存在硬编码的用户可见字符串**。
   patrol test --flavor dev
   ```
 
+  针对本地 mock 服务器运行，无需后端（启动 Mockoon，让 dev 构建指向它，并在已启动的 Android 模拟器上运行全部场景；每周的 **E2E** workflow 运行同一个脚本）：
+
+  ```bash
+  tool/ci/e2e_mock.sh
+  ```
+
 新功能应附带测试。Bug 修复在条件允许的情况下应包含回归测试。
 
 ---

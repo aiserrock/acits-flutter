@@ -274,9 +274,11 @@ def animal_read(a, detail=False):
         "applicant": app,
         "animal_attributes": animal_attributes(a),
         "deleted_at": None,
-        "adoption": adoption_obj(next((x for x in ADOPTIONS if x["animal"] == a["id"]), None)) if any(x["animal"] == a["id"] for x in ADOPTIONS) else None,
-        "release": release_obj(next((x for x in RELEASES if x["animal"] == a["id"]), None)) if any(x["animal"] == a["id"] for x in RELEASES) else None,
-        "overstay": overstay_obj(next((x for x in OVERSTAYS if x["animal"] == a["id"]), None)) if any(x["animal"] == a["id"] for x in OVERSTAYS) else None,
+        # По схеме API (AnimalRead) это ссылки на вложенные записи, а не сами записи:
+        # `type: string, format: uri`. Объект здесь ломает разбор всего списка.
+        "adoption": nested_url("adoptions", ADOPTIONS, a["id"]),
+        "release": nested_url("releases", RELEASES, a["id"]),
+        "overstay": nested_url("overstays", OVERSTAYS, a["id"]),
         "can_be_shared": True,
     }
 
@@ -347,6 +349,11 @@ def animal_sitter_obj(s):
         "created_by": _ADMIN, "updated_by": _ADMIN,
         "created_at": "2024-03-01T10:00:00Z", "updated_at": "2024-03-05T12:00:00Z",
     }
+
+def nested_url(kind, records, animal_id):
+    """Ссылка на запись животного во вложенном ресурсе или None, если записи нет."""
+    record = next((x for x in records if x["animal"] == animal_id), None)
+    return f"/api/v1/animals/{animal_id}/{kind}/{record['id']}/" if record else None
 
 def adoption_obj(a):
     return {

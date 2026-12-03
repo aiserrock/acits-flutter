@@ -60,10 +60,12 @@ class Flows {
     await tile.tap();
   }
 
-  /// Убедиться, что мы на главном экране (root — Scaffold с BottomNavigationBar).
+  /// Убедиться, что мы на главном экране. На телефоне root — `AdaptiveScaffold`
+  /// с нижним [NavigationBar]; на планшете его сменяет [NavigationRail], поэтому
+  /// сценарии рассчитаны на телефонный эмулятор.
   Future<void> expectOnRoot() async {
-    await $(BottomNavigationBar).waitUntilVisible(timeout: _networkTimeout);
-    expect($(BottomNavigationBar), findsOneWidget);
+    await $(NavigationBar).waitUntilVisible(timeout: _networkTimeout);
+    expect($(NavigationBar), findsOneWidget);
   }
 
   /// Проверить, что форма входа НЕ показана (для сценария авто-логина).
@@ -74,7 +76,7 @@ class Flows {
 
   /// Переключиться на вкладку «Животные» (paw, индекс 1) в нав-баре.
   Future<void> switchToAnimalsTab() async {
-    // Лейбл «Животные» в BottomNavigationBar. Строим вкладку лениво — cubit
+    // Лейбл «Животные» в NavigationBar. Строим вкладку лениво — cubit
     // поднимется только после тапа.
     await $(LocaleKeys.commonAnimals.tr()).tap();
   }
