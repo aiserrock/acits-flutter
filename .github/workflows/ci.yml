@@ -438,10 +438,10 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     # Exposed so notify can put the live PWA URL in the Telegram message.
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
+      page_url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       # Full checkout for web/ (index.html, manifest.json, icons).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -496,8 +496,24 @@ jobs:
         with:
           path: build/web
 
+      # deploy-pages lists the run's artifacts one second after the upload above
+      # and fails with "No artifacts named github-pages were found" when the
+      # listing has not caught up yet (it then reports one artifact, the
+      # workspace archive, instead of two). It has failed deploys on develop
+      # repeatedly, with the site left on the previous build.
+      # The first attempt may therefore fail; a second one runs after a pause.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Wait for the artifact listing
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (second attempt)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   ##### notify #####
