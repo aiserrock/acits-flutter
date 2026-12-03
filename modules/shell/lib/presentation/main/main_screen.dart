@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -205,9 +206,11 @@ class _MainViewState extends State<_MainView> {
 
   void _onFabPressed(BuildContext context) {
     final cubit = context.read<MainCubit>();
-    context.push<Prescription>(AppRoutes.prescriptionEdit).then((value) {
-      if (value != null) cubit.loadExecutions();
-    });
+    unawaited(
+      context.push<Prescription>(AppRoutes.prescriptionEdit).then((value) {
+        if (value != null) unawaited(cubit.loadExecutions());
+      }),
+    );
   }
 }
 

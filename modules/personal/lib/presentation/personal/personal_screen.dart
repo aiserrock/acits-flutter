@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:localization/localization.dart';
@@ -46,7 +47,7 @@ class _PersonalViewState extends State<_PersonalView> {
   @override
   void initState() {
     super.initState();
-    _init();
+    unawaited(_init());
   }
 
   @override
@@ -197,12 +198,14 @@ class _PersonalViewState extends State<_PersonalView> {
   }
 
   void _submit() {
-    context.read<PersonalCubit>().submit(
-      firstName: _firstNameController.text,
-      lastName: _lastNameController.text,
-      fathersName: _fatherNameController.text,
-      phoneNumber: _phoneController.text,
-      email: _emailController.text,
+    unawaited(
+      context.read<PersonalCubit>().submit(
+        firstName: _firstNameController.text,
+        lastName: _lastNameController.text,
+        fathersName: _fatherNameController.text,
+        phoneNumber: _phoneController.text,
+        email: _emailController.text,
+      ),
     );
   }
 }

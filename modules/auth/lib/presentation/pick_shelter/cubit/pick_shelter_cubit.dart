@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:core/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,7 +26,7 @@ class PickShelterCubit extends Cubit<PickShelterState> {
   }) : _authService = authService,
        _configService = configService,
        super(_initial(shelterList, authService)) {
-    if (state.status.isLoading) _loadShelters();
+    if (state.status.isLoading) unawaited(_loadShelters());
   }
 
   static PickShelterState _initial(List<Shelter>? passed, AuthSessionApi authService) {
@@ -87,7 +88,7 @@ class PickShelterCubit extends Cubit<PickShelterState> {
   /// нет (его загрузка упала), загружает его заново.
   void retry() {
     if (state.results.isEmpty) {
-      _loadShelters();
+      unawaited(_loadShelters());
       return;
     }
     safeEmit(state.copyWith(status: const PickShelterState().status));

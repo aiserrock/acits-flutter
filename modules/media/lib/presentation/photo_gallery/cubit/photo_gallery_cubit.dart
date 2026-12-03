@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -24,7 +25,7 @@ final _galleryImageSet = MediaAssets.galleryAvatars;
 class PhotoGalleryCubit extends Cubit<PhotoGalleryState> {
   PhotoGalleryCubit(this._repository, this._shelterProvider, this._imageLoader, {required this.animalId})
     : super(const PhotoGalleryState.loading()) {
-    _init();
+    unawaited(_init());
   }
 
   final AnimalRepository _repository;

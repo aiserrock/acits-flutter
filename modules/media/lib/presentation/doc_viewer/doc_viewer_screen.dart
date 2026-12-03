@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:localization/localization.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
@@ -95,13 +96,13 @@ class _DocViewerViewState extends State<_DocViewerView> {
   void _nextPage() {
     final controller = _controller;
     if (!_pdfReady || controller == null) return;
-    controller.nextPage(duration: _pageDuration, curve: Curves.easeInOut);
+    unawaited(controller.nextPage(duration: _pageDuration, curve: Curves.easeInOut));
   }
 
   void _previousPage() {
     final controller = _controller;
     if (!_pdfReady || controller == null) return;
-    controller.previousPage(duration: _pageDuration, curve: Curves.easeInOut);
+    unawaited(controller.previousPage(duration: _pageDuration, curve: Curves.easeInOut));
   }
 
   void _zoomBy(double factor) => _applyScale(factor);

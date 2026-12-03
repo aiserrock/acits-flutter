@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,7 +15,7 @@ import 'package:animals/presentation/animal_edit/animal_edit.dart';
 class AnimalEditCubit extends Cubit<DataState<AnimalEditContent>> {
   AnimalEditCubit(this._repository, this._shelterProvider, {this.id})
     : super(const DataState.content(AnimalEditContent())) {
-    _load();
+    unawaited(_load());
   }
 
   final AnimalRepository _repository;

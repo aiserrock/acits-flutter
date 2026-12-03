@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,7 +13,7 @@ class EmailConfirmCubit extends Cubit<DataState<void>> {
   EmailConfirmCubit({required AuthSessionApi authService, required this.confirmLink})
     : _authService = authService,
       super(const DataState.loading()) {
-    _confirmEmail();
+    unawaited(_confirmEmail());
   }
 
   final AuthSessionApi _authService;

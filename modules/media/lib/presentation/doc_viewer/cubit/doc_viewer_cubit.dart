@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:util/util.dart';
@@ -13,7 +14,7 @@ import 'package:media/domain/domain.dart';
 /// и диспозится там.
 class DocViewerCubit extends Cubit<DataState<Uint8List>> {
   DocViewerCubit(this._fetcher, this._pdfjsReady) : super(const DataState.loading()) {
-    fetchData();
+    unawaited(fetchData());
   }
 
   final PdfDocFetcher _fetcher;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:core/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +15,7 @@ const _emptyApplicant = Applicant(firstName: '', lastName: '', phoneNumber: '');
 /// во [StatefulWidget] экрана.
 class ApplicantEditCubit extends Cubit<DataState<Applicant>> {
   ApplicantEditCubit(this._repository, {this.applicantId}) : super(const DataState.content(_emptyApplicant)) {
-    _init();
+    unawaited(_init());
   }
 
   final StaffRepository _repository;

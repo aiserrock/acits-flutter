@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:core/core.dart';
 import 'package:core/data.dart';
 import 'package:auth/auth.dart' show AuthSessionApi, AdminRegistrationInput, WorkerRegistrationInput, WorkerRole;
@@ -36,7 +37,16 @@ class AuthService extends ChangeNotifier implements AuthSessionApi {
 
   set _refresh(String? token) {
     _refreshValue = token;
-    _authRepository.setRefresh(token);
+    _persist('refresh token', _authRepository.setRefresh(token));
+  }
+
+  /// Запись в хранилище идёт в фоне: сеттер и [logout] синхронны. Сбой записи
+  /// не должен пропадать молча — без refresh-токена на диске следующий запуск
+  /// потребует входа, и причина должна быть видна в отчётах.
+  void _persist(String what, Future<void> write) {
+    unawaited(
+      write.catchError((Object error, StackTrace stack) => Log.error('Storage write failed: $what', error, stack)),
+    );
   }
 
   List<Shelter> _shelterList = const [];
@@ -143,7 +153,7 @@ class AuthService extends ChangeNotifier implements AuthSessionApi {
     _access = _refresh = null;
     _shelterList = const [];
     _shelterRole = null;
-    _authRepository.clearRefresh();
+    _persist('clear refresh token', _authRepository.clearRefresh());
     _preferenceStorage.currentShelterId = null;
     _notifySession(null);
     notifyListeners();

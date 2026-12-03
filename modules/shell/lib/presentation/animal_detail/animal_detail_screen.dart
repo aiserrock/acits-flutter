@@ -144,7 +144,7 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _imagePageController.dispose();
-    _onCreateCommentStream.close();
+    unawaited(_onCreateCommentStream.close());
     _titleOpacity.dispose();
     super.dispose();
   }
@@ -419,12 +419,14 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
             DefaultIconButton(
               icon: Icon(Icons.share_outlined, color: Theme.of(context).colorScheme.primary),
               onPressed: () {
-                context.push(
-                  AppRoutes.docViewerPath(
-                    DocKind.animalCard,
-                    widget.id,
-                    title: '${LocaleKeys.mainAnimal.tr()} ${widget.id}',
-                    fileName: 'animal_${widget.id}.pdf',
+                unawaited(
+                  context.push(
+                    AppRoutes.docViewerPath(
+                      DocKind.animalCard,
+                      widget.id,
+                      title: '${LocaleKeys.mainAnimal.tr()} ${widget.id}',
+                      fileName: 'animal_${widget.id}.pdf',
+                    ),
                   ),
                 );
               },
@@ -511,9 +513,11 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
   }
 
   void _onPhotoPressed(BuildContext context, Animal animal) {
-    context.push(AppRoutes.photoGalleryPath(animal.id)).then((value) {
-      if (value is bool && value) _cubit.loadAnimal();
-    });
+    unawaited(
+      context.push(AppRoutes.photoGalleryPath(animal.id)).then((value) {
+        if (value is bool && value) unawaited(_cubit.loadAnimal());
+      }),
+    );
   }
 
   void _onScroll() {
@@ -526,21 +530,25 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
 
   void _onFabPressed(BuildContext context) {
     if (_currentTab == 4) {
-      context.push<AnimalNote>(AppRoutes.commentEditPath(widget.id)).then((value) {
-        if (value != null) {
-          _onCreateCommentStream.add(value);
-        }
-      });
+      unawaited(
+        context.push<AnimalNote>(AppRoutes.commentEditPath(widget.id)).then((value) {
+          if (value != null) {
+            _onCreateCommentStream.add(value);
+          }
+        }),
+      );
     }
     if (_currentTab == 1) {
       // extra→URL: preset-животное передаётся id-ом в query (сериализуемо), а не
       // объектом AnimalRead в extra. Экран назначений подгрузит AnimalRead сам
       // (см. PrescriptionEditCubit.initAnimalId) — chopper-фича не тронута.
-      context.push<Prescription>(AppRoutes.prescriptionEditForAnimalPath(widget.id)).then((value) {
-        if (value != null) {
-          _prescriptionsCubit.reloadPrescriptions();
-        }
-      });
+      unawaited(
+        context.push<Prescription>(AppRoutes.prescriptionEditForAnimalPath(widget.id)).then((value) {
+          if (value != null) {
+            unawaited(_prescriptionsCubit.reloadPrescriptions());
+          }
+        }),
+      );
     }
   }
 }

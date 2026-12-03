@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:localization/localization.dart';
 
@@ -43,7 +44,7 @@ class PrescriptionEditCubit extends Cubit<PrescriptionEditState> {
     // Strangler-шов: карточка животного мигрирована на модуль animals. Для
     // preset-животного при создании назначения экран приходит с id —
     // подгружаем сущность через порт загрузки (не chopper).
-    if (initAnimal == null && initAnimalId != null) _loadInitAnimal(initAnimalId);
+    if (initAnimal == null && initAnimalId != null) unawaited(_loadInitAnimal(initAnimalId));
   }
 
   /// Типы без служебного [PrescriptionType.unknown] — в том же порядке, что и
@@ -220,11 +221,13 @@ class PrescriptionEditCubit extends Cubit<PrescriptionEditState> {
       _showError(LocaleKeys.prescriptionCantChangeAnimalMsg.tr());
       return;
     }
-    _router.pickAnimal().then((animal) {
-      if (animal != null) {
-        safeEmit(state.copyWith(animal: animal));
-      }
-    });
+    unawaited(
+      _router.pickAnimal().then((animal) {
+        if (animal != null) {
+          safeEmit(state.copyWith(animal: animal));
+        }
+      }),
+    );
   }
 
   void onTreatmentPeriodChanged(TreatmentPeriod? period) {

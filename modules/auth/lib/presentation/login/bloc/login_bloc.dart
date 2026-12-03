@@ -40,7 +40,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       if (state.status.isSuccess) {
         if (!_pickShelterHandled) {
           _pickShelterHandled = true;
-          _pickShelter();
+          unawaited(_pickShelter());
         }
       } else {
         _pickShelterHandled = false;
@@ -61,7 +61,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   @override
   Future<void> close() {
-    _statusSub?.cancel();
+    unawaited(_statusSub?.cancel());
     return super.close();
   }
 

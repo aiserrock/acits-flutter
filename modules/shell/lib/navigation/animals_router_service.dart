@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:animals/animals.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
@@ -34,12 +35,14 @@ class AnimalsRouterServiceImpl implements AnimalsRouterService {
 
   @override
   void openAnimalPdf(int id) {
-    _router.push(
-      AppRoutes.docViewerPath(
-        DocKind.animalCard,
-        id,
-        title: LocaleKeys.animalCardTitle.tr(),
-        fileName: 'animal_$id.pdf',
+    unawaited(
+      _router.push(
+        AppRoutes.docViewerPath(
+          DocKind.animalCard,
+          id,
+          title: LocaleKeys.animalCardTitle.tr(),
+          fileName: 'animal_$id.pdf',
+        ),
       ),
     );
   }

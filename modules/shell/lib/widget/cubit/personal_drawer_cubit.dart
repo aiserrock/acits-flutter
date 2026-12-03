@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal/personal.dart' show PersonalRepository, UserProfile;
@@ -5,7 +6,7 @@ import 'package:personal/personal.dart' show PersonalRepository, UserProfile;
 /// Загружает данные пользователя для бокового меню [PersonalDrawerWidget].
 class PersonalDrawerCubit extends Cubit<DataState<UserProfile>> {
   PersonalDrawerCubit(this._repository) : super(const DataLoading()) {
-    _load();
+    unawaited(_load());
   }
 
   final PersonalRepository _repository;

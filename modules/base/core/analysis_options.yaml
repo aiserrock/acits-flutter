@@ -17,4 +17,5 @@ analyzer:
 linter:
   rules:
     unawaited_futures: true
+    discarded_futures: true
     no_logic_in_create_state: false

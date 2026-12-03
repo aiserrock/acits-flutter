@@ -20,7 +20,7 @@ class DrugsCubit extends Cubit<DrugsState> {
   DrugsCubit(this._repository, {Duration searchDebounce = _defaultSearchDebounce})
     : _searchDebounce = searchDebounce,
       super(const DrugsState()) {
-    reload();
+    unawaited(reload());
   }
 
   final PrescriptionRepository _repository;
@@ -46,7 +46,7 @@ class DrugsCubit extends Cubit<DrugsState> {
     if (!nextActive && state.searchRequest.isNotEmpty) {
       _searchDebounceTimer?.cancel();
       safeEmit(state.copyWith(isSearchActive: false, searchRequest: ''));
-      reload();
+      unawaited(reload());
       return;
     }
     _searchDebounceTimer?.cancel();
@@ -59,7 +59,7 @@ class DrugsCubit extends Cubit<DrugsState> {
     _searchDebounceTimer = Timer(_searchDebounce, () {
       if (query == state.searchRequest) return;
       safeEmit(state.copyWith(searchRequest: query));
-      reload();
+      unawaited(reload());
     });
   }
 
@@ -81,7 +81,7 @@ class DrugsCubit extends Cubit<DrugsState> {
     if (state.page.isLoading || state.data.isLoading || _reachedEnd) return;
     if (state.data.valueOrNull == null) return;
     safeEmit(state.copyWith(page: const DataState.loading()));
-    _fetch();
+    unawaited(_fetch());
   }
 
   Future<void> _fetch() async {

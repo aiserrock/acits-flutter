@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +12,7 @@ import 'package:app_services/app_services.dart';
 class ThemeCubit extends Cubit<ThemeMode> {
   /// [storage] приходит от composition root (`app_scaffold`).
   ThemeCubit({required ThemeStorage storage}) : _storage = storage, super(ThemeMode.system) {
-    _load();
+    unawaited(_load());
   }
 
   final ThemeStorage _storage;

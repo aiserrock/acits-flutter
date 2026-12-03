@@ -38,7 +38,7 @@ class DeepLinkService implements Disposable, AuthDeepLinkHandler {
 
   @override
   FutureOr<void> onDispose() {
-    _subscription?.cancel();
+    unawaited(_subscription?.cancel());
   }
 
   /// Линк, с которым было запущено приложение
