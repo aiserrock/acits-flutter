@@ -4,7 +4,7 @@
 #
 #   tool/ci/gate.sh format        # format hand-written code
 #   tool/ci/gate.sh format-check  # fail on unformatted code
-#   tool/ci/gate.sh analyze       # strict analysis + package layering
+#   tool/ci/gate.sh analyze       # strict analysis + package layering + Flutter version pins
 #   tool/ci/gate.sh test          # unit/widget tests, goldens excluded
 #   tool/ci/gate.sh coverage      # the same tests with line coverage: writes
 #                                 # coverage/lcov.info and prints a per-package table
@@ -50,6 +50,7 @@ format_check() { dart_sources | xargs -0 "${DART[@]}" format --output=none --set
 analyze() {
   "${FLUTTER[@]}" analyze --fatal-infos --fatal-warnings
   "${DART[@]}" run tool/check_package_graph.dart
+  tool/ci/check_flutter_pins.sh
 }
 
 # Root app plus every workspace package with a test/ folder. `modules/base/*`

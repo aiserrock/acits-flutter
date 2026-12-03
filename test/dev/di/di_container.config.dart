@@ -128,10 +128,10 @@ Future<_i174.GetIt> $initDevGetIt(
     ),
     registerFor: {_dev},
   );
-  gh.factory<_i995.ProfileApiPort>(
-    () => acitsApiRegisterDev.profileApiPort(
-      gh<_i361.Dio>(instanceName: 'acitsApi'),
-      gh<_i995.UsersClient>(),
+  gh.factory<_i995.StaffApiPort>(
+    () => acitsApiRegisterDev.staffApiPort(
+      gh<_i995.ApplicantsClient>(),
+      gh<_i995.CuratorsClient>(),
     ),
     registerFor: {_dev},
   );
@@ -149,10 +149,28 @@ Future<_i174.GetIt> $initDevGetIt(
     instanceName: 'acitsApiSheltersAuthed',
     registerFor: {_dev},
   );
-  gh.factory<_i995.StaffApiPort>(
-    () => acitsApiRegisterDev.staffApiPort(
-      gh<_i995.ApplicantsClient>(),
-      gh<_i995.CuratorsClient>(),
+  gh.factory<_i995.AuthApiPort>(
+    () => acitsApiRegisterDev.authApiPort(
+      gh<_i361.Dio>(instanceName: 'acitsApiGuest'),
+      gh<_i995.TokenClient>(instanceName: 'acitsApiTokenAuthed'),
+      gh<_i995.UsersClient>(),
+      gh<_i995.SheltersClient>(),
+      gh<_i995.UsersRegistrationClient>(),
+    ),
+    registerFor: {_dev},
+  );
+  gh.factory<_i995.PrescriptionApiPort>(
+    () => acitsApiRegisterDev.prescriptionApiPort(
+      gh<_i361.Dio>(instanceName: 'acitsApi'),
+      gh<_i995.PrescriptionsClient>(),
+      gh<_i995.SheltersClient>(instanceName: 'acitsApiSheltersAuthed'),
+    ),
+    registerFor: {_dev},
+  );
+  gh.factory<_i995.ProfileApiPort>(
+    () => acitsApiRegisterDev.profileApiPort(
+      gh<_i361.Dio>(instanceName: 'acitsApi'),
+      gh<_i995.UsersClient>(),
     ),
     registerFor: {_dev},
   );
@@ -174,24 +192,6 @@ Future<_i174.GetIt> $initDevGetIt(
     () => acitsApiRegisterDev.selectionApiPort(
       gh<_i361.Dio>(instanceName: 'acitsApi'),
       gh<_i995.AnimalsClient>(),
-    ),
-    registerFor: {_dev},
-  );
-  gh.factory<_i995.PrescriptionApiPort>(
-    () => acitsApiRegisterDev.prescriptionApiPort(
-      gh<_i361.Dio>(instanceName: 'acitsApi'),
-      gh<_i995.PrescriptionsClient>(),
-      gh<_i995.SheltersClient>(instanceName: 'acitsApiSheltersAuthed'),
-    ),
-    registerFor: {_dev},
-  );
-  gh.factory<_i995.AuthApiPort>(
-    () => acitsApiRegisterDev.authApiPort(
-      gh<_i361.Dio>(instanceName: 'acitsApiGuest'),
-      gh<_i995.TokenClient>(instanceName: 'acitsApiTokenAuthed'),
-      gh<_i995.UsersClient>(),
-      gh<_i995.SheltersClient>(),
-      gh<_i995.UsersRegistrationClient>(),
     ),
     registerFor: {_dev},
   );
