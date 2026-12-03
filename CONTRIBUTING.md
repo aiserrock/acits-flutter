@@ -112,6 +112,12 @@ A working Android and/or iOS toolchain (Android Studio / Xcode) is also required
    fvm flutter run -t lib/main.dart --flavor prod
    ```
 
+7. **Optional: enable the pre-commit hook.** It runs the same format check as CI when a commit contains Dart files, so formatting never fails the Lint job:
+
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+
 ---
 
 ## Branching model
@@ -307,6 +313,8 @@ To add a string:
   ```
 
 - **Coverage**: `fvm dart run melos run test:coverage` runs the same tests with line coverage across the app and every package, writes `coverage/lcov.info` and prints a per-package table. Generated code is excluded. CI publishes the table in the Test job summary and keeps the report as the `coverage` artifact; there is no threshold.
+- **Widget keys used by tests** are constants declared next to the screens (`AuthTestKeys` in `auth`), shared by widget tests and the Patrol flows. Do not type the same key string in a test.
+
 - **End-to-end tests** use **Patrol** (`integration_test/`, configured in the `patrol:` block of `pubspec.yaml`):
 
   ```bash

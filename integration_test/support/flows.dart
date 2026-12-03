@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 
 import 'package:localization/localization.dart';
+import 'package:auth/auth.dart' show AuthTestKeys;
 
 import 'test_credentials.dart';
 
@@ -16,9 +17,9 @@ class Flows {
 
   final PatrolIntegrationTester $;
 
-  /// Ключи полей формы логина (объявлены в login_form.dart).
-  static const _loginFieldKey = Key('loginFormNameInputTextField');
-  static const _passFieldKey = Key('loginFormPassInputTextField');
+  /// Ключи полей формы логина: те же константы, что стоят на виджетах.
+  static const _loginFieldKey = AuthTestKeys.loginName;
+  static const _passFieldKey = AuthTestKeys.loginPassword;
 
   /// Максимум ожидания сетевых экранов (splash-refresh, загрузка приютов, вход).
   static const _networkTimeout = Duration(seconds: 40);

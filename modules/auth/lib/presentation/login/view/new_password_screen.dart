@@ -5,6 +5,7 @@ import 'package:ui_kit/ui_kit.dart' show ContentWidth, PrimaryButton;
 import 'package:util/util.dart' show Failure, NoInternet, ServerFailure, Timeout;
 
 import 'package:auth/domain/domain.dart';
+import 'package:auth/presentation/auth_test_keys.dart';
 
 /// The parts of a password reset link the server needs back:
 /// `https://<host>/api/v1/users/reset-password/confirm/<uidb64>/<token>/`.
@@ -135,7 +136,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   Text(LocaleKeys.resetPassNewMsg.tr(), style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 16.0),
                   TextField(
-                    key: const Key('newPassword'),
+                    key: AuthTestKeys.newPassword,
                     controller: _password,
                     obscureText: true,
                     enabled: !_saving,
@@ -148,7 +149,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   ),
                   const SizedBox(height: 12.0),
                   TextField(
-                    key: const Key('repeatPassword'),
+                    key: AuthTestKeys.repeatPassword,
                     controller: _repeat,
                     obscureText: true,
                     enabled: !_saving,
