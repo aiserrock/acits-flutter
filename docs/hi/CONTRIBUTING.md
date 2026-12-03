@@ -1,7 +1,5 @@
 [English](../../CONTRIBUTING.md) · [中文](../zh/CONTRIBUTING.md) · **हिन्दी** · [Español](../es/CONTRIBUTING.md) · [Français](../fr/CONTRIBUTING.md) · [العربية](../ar/CONTRIBUTING.md) · [Русский](../ru/CONTRIBUTING.md)
 
-> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
-
 # acits_flutter में योगदान देना
 
 **acits_flutter** में योगदान देने में आपकी रुचि के लिए धन्यवाद — यह [acits.ru](https://acits.ru) के लिए Flutter मोबाइल क्लाइंट है, जो पशु आश्रय स्थलों के अंदर जानवरों को ट्रैक करने के लिए एक निःशुल्क और ओपन-सोर्स सॉफ़्टवेयर है।
@@ -89,10 +87,11 @@ fvm dart <command>
 
    > `android/keystore/` के अंतर्गत `key.properties.example` भी उसी पैटर्न का पालन करती है, यदि आपको स्थानीय रूप से साइनिंग कॉन्फ़िगर करने की आवश्यकता हो।
 
-5. **कोड जनरेट करें।** प्रोजेक्ट DI (injectable), JSON सीरियलाइज़ेशन, और Chopper के लिए कोड जनरेशन का उपयोग करता है:
+5. **कोड जनरेट करें।** दो स्वतंत्र चरण: DI (injectable), assets और JSON के लिए `build_runner`, और API क्लाइंट के लिए अलग से `melos genapi` (केवल तब ज़रूरी जब `doc/api/openapi.json` बदले; जनरेट हुआ क्लाइंट रिपॉज़िटरी में commit है):
 
    ```bash
    fvm dart run build_runner build --delete-conflicting-outputs
+   melos genapi
    ```
 
 6. **ऐप चलाएँ।** दो flavours मौजूद हैं, प्रत्येक का अपना एंट्री पॉइंट है:
@@ -168,38 +167,42 @@ docs: update contributing guide for FVM 3.50
   fvm dart format -l 120 lib test
   ```
 
-- **स्टेट मैनेजमेंट `flutter_bloc` Cubits** का उपयोग करता है, साथ ही एक sealed `DataState<T>` (`lib/util/data_state.dart`) जिसे `DataStateBuilder` के माध्यम से रेंडर किया जाता है। Cubits `safeEmit` (`lib/util/bloc_ext.dart`) के माध्यम से emit करते हैं ताकि close के बाद emit न हो। फ़ॉर्म इनपुट्स के लिए `formz` इस्तेमाल होता है; मॉडल्स के लिए `equatable`।
+- **स्टेट मैनेजमेंट `flutter_bloc`** का उपयोग करता है, साथ में `util` पैकेज का साझा sealed `DataState<T>`, जिसे `DataStateBuilder` के माध्यम से रेंडर किया जाता है। Cubits `safeEmit` (`util` का extension) के माध्यम से emit करते हैं ताकि बंद होने के बाद emit न हो। फ़ॉर्म इनपुट `formz` का उपयोग करते हैं; मॉडल `equatable` का। `freezed` का उपयोग नहीं होता।
 
 - **इवेंट्स और स्टेट्स sealed classes हैं।** जहाँ पूर्ण BLoC का उपयोग किया जाता है, वहाँ इसके इवेंट्स और स्टेट्स को bloc फ़ाइल से जुड़ी sealed classes के रूप में परिभाषित करें। सीधी request/response स्क्रीन्स के लिए `DataState<T>` के साथ Cubit को प्राथमिकता दें।
 
-- **नेविगेशन `go_router`** (`lib/navigation/app_router.dart`) का उपयोग करता है। रूट्स को `AppRoutes` में constants के रूप में घोषित किया जाता है; जटिल ऑब्जेक्ट्स को `extra` के माध्यम से पास किया जाता है और `AppExtraCodec` के माध्यम से एन्कोड किया जाता है। imperative `Navigator` कॉल्स या named routes का उपयोग न करें।
+- **नेविगेशन `go_router`** का उपयोग करता है, हर फ़ीचर के अपने `RouterService` इंटरफ़ेस के साथ: कोई फ़ीचर कभी go_router या ऐप के routes को import नहीं करता; `shell` उसका contract लागू करता है और उसे inject करता है। Routes पहचान को **path और query में रखते हैं, `extra` में नहीं**: पेज रीलोड करने या चिपकाया गया लिंक खोलने पर स्क्रीन दोबारा बन सकनी चाहिए। इम्परेटिव `Navigator` कॉल या named routes का उपयोग न करें।
 
-- **डिपेंडेंसी इंजेक्शन `get_it` + `injectable` 3** का उपयोग करता है। `initDi()` को `main` में `runApp` से पहले कॉल किया जाता है। किसी भी `@injectable` एनोटेशन को छूने के बाद `build_runner` को फिर से चलाएँ। **Cubits/BLoCs को DI में रजिस्टर न करें** — इन्हें स्क्रीन widget पर `BlocProvider` के माध्यम से प्रदान करें और कंस्ट्रक्टर में `getIt` से इनकी डिपेंडेंसीज़ प्राप्त करें।
+- **डिपेंडेंसी इंजेक्शन `get_it` + `injectable` 3** का उपयोग करता है। `initDi()` `AppTask` स्टार्टअप पाइपलाइन के भीतर, `runApp` से पहले चलता है। किसी भी `@injectable` एनोटेशन को छूने के बाद `build_runner` को फिर से चलाएँ। **Cubits/BLoCs को DI में रजिस्टर न करें** — इन्हें स्क्रीन widget पर `BlocProvider` के माध्यम से प्रदान करें और उनकी डिपेंडेंसीज़ कंस्ट्रक्टर के माध्यम से दें। `getIt` केवल वहीं पढ़ा जाता है जहाँ स्क्रीन जोड़ी जाती हैं (`modules/shell` के router builders), किसी Cubit या widget के भीतर कभी नहीं।
 
-- **नेटवर्किंग Chopper + Dio** का उपयोग करती है, जो `doc/api/` के अंतर्गत OpenAPI स्पेक से `lib/api/` में जनरेट होती है। जनरेट की गई फ़ाइलों (`*.g.dart`, `*.chopper.dart`, `*.swagger.dart`) को कभी भी हाथ से एडिट न करें। हाथ से लिखे गए DTOs के लिए `@JsonSerializable` के साथ `part '<name>.g.dart';` का उपयोग करें।
+- **नेटवर्किंग एक ही dio क्लाइंट का उपयोग करती है, जो ports-and-adapters लेयर के पीछे रहता है**, `modules/base/core` (`api/` वाला हिस्सा) में। फ़ीचर और रिपॉज़िटरी `<Feature>ApiPort` इंटरफ़ेस पर निर्भर करते हैं जो हमारे अपने DTO (`modules/base/core/lib/api/ports/dto/`) के साथ काम करते हैं; `swagger_parser` से जनरेट हुआ क्लाइंट केवल `modules/base/core/lib/api/adapters/` में रहता है और ऊपर की लेयर तक कभी नहीं पहुँचता। रिपॉज़िटरी DTO को डोमेन एंटिटी में बदलती हैं और `Result<Failure, T>` लौटाती हैं। प्रोजेक्ट में Chopper नहीं है। जनरेट की गई फ़ाइलों को कभी हाथ से संपादित न करें। हाथ से लिखे DTO के लिए `@JsonSerializable` का उपयोग `part '<name>.g.dart';` के साथ करें।
 
-- **स्टोरेज** `flutter_secure_storage` और `shared_preferences` के आसपास `lib/service/` में मौजूद wrappers के माध्यम से होती है। फ़ीचर्स से सीधे `SharedPreferences.getInstance()` को कॉल न करें।
+- **स्टोरेज** `modules/app_services` में मौजूद wrappers (`PreferenceStorage`, `AuthRepository`, key के नाम `StorageKeys` में) के माध्यम से होता है, जो `flutter_secure_storage` और `shared_preferences` के आसपास बने हैं। Key के नाम रिलीज़ हो चुके बिल्ड वाले डिवाइसों पर डेटा का फ़ॉर्मैट हैं: किसी key का नाम बदलने से पहले `doc/storage.md` पढ़ें। फ़ीचर से सीधे `SharedPreferences.getInstance()` को कॉल न करें।
 
-- **relative imports के बजाय `package:` imports को प्राथमिकता दें** (`package:acits_flutter/...`)। प्रत्येक स्क्रीन फ़ोल्डर एक `<feature>.dart` barrel प्रदान करता है; प्रोजेक्ट-व्यापी `export.dart` barrel साझा हिस्सों को फिर से एक्सपोर्ट करता है।
+- **relative imports के बजाय `package:` imports को प्राथमिकता दें** (`package:<module>/...`)। हर मॉड्यूल एक ही barrel फ़ाइल `<module>.dart` उपलब्ध कराता है, और दूसरे पैकेज केवल उसी को import करते हैं; किसी दूसरे पैकेज के `src/` को छूना मना है।
 
 - **Doc-comments रूसी भाषा में लिखी जाती हैं** ताकि मौजूदा कोडबेस से मेल खाएँ।
 
 ### प्रोजेक्ट लेआउट
 
 ```text
-lib/
-├── api/           # Chopper/OpenAPI generated HTTP layer (do not edit)
-├── di/            # get_it + injectable container
-├── domain/        # plain Dart domain models
-├── generated/     # generated LocaleKeys (do not edit)
-├── navigation/    # go_router configuration (app_router.dart, AppRoutes)
-├── res/           # design tokens (colour, style, icons)
-├── service/       # injectable services grouped by concern
-├── ui/
-│   ├── screen/<feature>/   # bloc-or-cubit / view / model per screen
-│   └── widget/             # app-wide shared widgets
-├── util/          # helpers, DataState, bloc_ext
-└── export.dart    # project-wide barrel
+acits_flutter/
+├── lib/                  # root app: entry point, AppTask startup pipeline, DI composition
+│   └── di/               # get_it + injectable container
+├── test/dev/             # dev flavour entry point and debug tooling (kept out of lib/)
+└── modules/
+    ├── base/             # foundation packages, one folder each:
+    │   ├── util/         # Result/Failure, DataState, AppTask, logging
+    │   ├── network/      # dio client + interceptors
+    │   ├── core/         # domain/ (shared entities, repo interfaces) + api/ (ports, our DTOs, swagger_parser adapter)
+    │   ├── navigation/   # route constants
+    │   ├── localization/ # generated LocaleKeys (do not edit)
+    │   ├── observability/# error reporting, analytics, data scrubbing
+    │   └── di/           # the getIt instance
+    ├── ui_kit/           # Material 3 tokens, breakpoints, AdaptiveScaffold, components
+    ├── animals/ · …      # feature packages: data / domain / presentation
+    ├── app_services/     # services that bridge features: session, storage, DI registers
+    └── shell/            # screens that compose features, the router tree
 ```
 
 ---
@@ -259,7 +262,7 @@ UI में **कोई हार्डकोडेड यूज़र-फे�
 - [ ] कोड फ़ॉर्मेट किया गया है: `fvm dart format -l 120 lib test`.
 - [ ] स्टैटिक एनालिसिस साफ़ है: `fvm flutter analyze`.
 - [ ] सभी टेस्ट पास होते हैं: `fvm flutter test`.
-- [ ] यदि किसी `@injectable` / `@JsonSerializable` / Chopper एनोटेशन में परिवर्तन हुआ हो तो जनरेट किया गया कोड फिर से जनरेट किया गया है: `fvm dart run build_runner build --delete-conflicting-outputs`.
+- [ ] यदि किसी `@injectable` / `@JsonSerializable` एनोटेशन में परिवर्तन हुआ हो तो जनरेट किया गया कोड फिर से जनरेट किया गया है: `fvm dart run build_runner build --delete-conflicting-outputs`; यदि OpenAPI स्पेक बदला हो तो `melos genapi`।
 - [ ] नई स्थानीयकरण keys **दोनों** `en.json` और `ru.json` में जोड़ी गई हैं, और `LocaleKeys` को फिर से जनरेट किया गया है।
 - [ ] UI में कोई हार्डकोडेड यूज़र-फेसिंग स्ट्रिंग्स नहीं बची हैं।
 - [ ] कमिट्स Conventional Commits का पालन करते हैं।

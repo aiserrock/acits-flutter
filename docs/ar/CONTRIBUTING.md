@@ -1,7 +1,5 @@
 [English](../../CONTRIBUTING.md) · [中文](../zh/CONTRIBUTING.md) · [हिन्दी](../hi/CONTRIBUTING.md) · [Español](../es/CONTRIBUTING.md) · [Français](../fr/CONTRIBUTING.md) · **العربية** · [Русский](../ru/CONTRIBUTING.md)
 
-> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
-
 # المساهمة في acits_flutter
 
 شكرًا لاهتمامك بالمساهمة في **acits_flutter** — عميل موبايل بتقنية Flutter لموقع [acits.ru](https://acits.ru)، برنامج مجاني ومفتوح المصدر لتتبع الحيوانات داخل ملجأ الحيوانات.
@@ -89,10 +87,11 @@ fvm dart <command>
 
    > يتبع ملف `key.properties.example` الموجود تحت `android/keystore/` النمط نفسه إذا احتجت إلى إعداد التوقيع (signing) محليًا.
 
-5. **ولّد الكود.** يستخدم المشروع توليد الكود (code generation) لحقن التبعيات (injectable)، وتسلسل JSON، وChopper:
+5. **ولّد الكود.** خطوتان مستقلتان: `build_runner` لحقن التبعيات (injectable) والموارد وJSON، و`melos genapi` على حدة لعميل الـ API (يلزم فقط عند تغيّر `doc/api/openapi.json`؛ العميل المولَّد محفوظ في المستودع):
 
    ```bash
    fvm dart run build_runner build --delete-conflicting-outputs
+   melos genapi
    ```
 
 6. **شغّل التطبيق.** توجد نكهتان (flavours)، ولكل منهما نقطة دخول خاصة بها:
@@ -168,38 +167,42 @@ docs: update contributing guide for FVM 3.50
   fvm dart format -l 120 lib test
   ```
 
-- **إدارة الحالة تستخدم Cubits من `flutter_bloc`** بالإضافة إلى `DataState<T>` مغلقة (sealed) (`lib/util/data_state.dart`) يتم عرضها عبر `DataStateBuilder`. تُصدر الـ Cubits عبر `safeEmit` (`lib/util/bloc_ext.dart`) لتجنّب الإصدار بعد الإغلاق. مدخلات النماذج تستخدم `formz`؛ النماذج تستخدم `equatable`.
+- **إدارة الحالة تستخدم `flutter_bloc`** مع النوع المختوم (sealed) المشترك `DataState<T>` من حزمة `util`، ويُعرَض عبر `DataStateBuilder`. تُصدر الـ Cubits حالاتها عبر `safeEmit` (امتداد من `util`) لتجنّب الإصدار بعد الإغلاق. حقول النماذج تستخدم `formz`، والنماذج (models) تستخدم `equatable`. لا يُستخدم `freezed`.
 
 - **الأحداث والحالات هي كلاسات مغلقة (sealed).** حيثما يُستخدم BLoC كامل، عرّف أحداثه وحالاته ككلاسات مغلقة مرفقة بملف الـ bloc. يُفضَّل استخدام Cubit مع `DataState<T>` للشاشات ذات نمط الطلب/الاستجابة المباشر.
 
-- **التنقل يستخدم `go_router`** (`lib/navigation/app_router.dart`). المسارات مُعرَّفة كثوابت في `AppRoutes`؛ يتم تمرير الكائنات المعقدة عبر `extra` وترميزها عبر `AppExtraCodec`. لا تستخدم استدعاءات `Navigator` الأمرية أو المسارات المسمّاة.
+- **التنقّل يستخدم `go_router`** مع واجهة `RouterService` لكل ميزة: الميزة لا تستورد go_router ولا مسارات التطبيق أبدًا؛ تنفّذ `shell` عقدها وتحقنه فيها. تحمل المسارات المعرّفات في **المسار (path) والاستعلام (query) وليس في `extra`**: يجب أن يمكن إعادة بناء الشاشة بعد إعادة تحميل الصفحة أو عند فتح رابط ملصوق. لا تستخدم استدعاءات `Navigator` الأمرية ولا المسارات المسمّاة.
 
-- **حقن التبعيات يستخدم `get_it` + `injectable` 3.** يتم استدعاء `initDi()` في `main` قبل `runApp`. أعد تشغيل `build_runner` بعد أي تعديل على أي تعليق توضيحي (annotation) من نوع `@injectable`. **لا تسجّل الـ Cubits/BLoCs في حاوية حقن التبعيات (DI)** — بل وفّرها عبر `BlocProvider` في ودجت الشاشة واستخرج تبعياتها من `getIt` في الـ constructor.
+- **حقن التبعيات يستخدم `get_it` + `injectable` 3.** يُنفَّذ `initDi()` ضمن مسار بدء التشغيل `AppTask` قبل `runApp`. أعد تشغيل `build_runner` بعد أي تعديل على أي تعليق توضيحي (annotation) من نوع `@injectable`. **لا تسجّل الـ Cubits/BLoCs في حاوية حقن التبعيات (DI)** — بل وفّرها عبر `BlocProvider` في ودجت الشاشة ومرّر تبعياتها عبر الـ constructor. لا يُقرأ `getIt` إلا حيث تُجمَّع الشاشات (builders الموجّه في `modules/shell`)، وليس داخل Cubit أو ودجت أبدًا.
 
-- **الشبكات تستخدم Chopper + Dio،** المولَّدة من مواصفة OpenAPI الموجودة تحت `doc/api/` إلى `lib/api/`. لا تُعدّل يدويًا الملفات المولَّدة (`*.g.dart`، `*.chopper.dart`، `*.swagger.dart`). للـ DTOs المكتوبة يدويًا استخدم `@JsonSerializable` مع `part '<name>.g.dart';`.
+- **الشبكات تستخدم عميل dio واحدًا خلف طبقة منافذ ومحوّلات (ports and adapters)** في `modules/base/core` (جزء `api/`). تعتمد الميزات والمستودعات على واجهات `<Feature>ApiPort` التي تتعامل مع كائنات DTO الخاصة بنا (`modules/base/core/lib/api/ports/dto/`)؛ أما العميل المولَّد بواسطة `swagger_parser` فيوجد فقط في `modules/base/core/lib/api/adapters/` ولا يتسرّب إلى الطبقات الأعلى. تحوّل المستودعات كائنات DTO إلى كيانات النطاق وتعيد `Result<Failure, T>`. لا يوجد Chopper. لا تُعدّل يدويًا الملفات المولَّدة. لكائنات DTO المكتوبة يدويًا استخدم `@JsonSerializable` مع `part '<name>.g.dart';`.
 
-- **التخزين** يمرّ عبر الأغلفة (wrappers) الموجودة في `lib/service/` حول `flutter_secure_storage` و`shared_preferences`. لا تستدعِ `SharedPreferences.getInstance()` مباشرة من داخل الميزات.
+- **التخزين** يمرّ عبر الأغلفة (wrappers) الموجودة في `modules/app_services` (`PreferenceStorage` و`AuthRepository`، وأسماء المفاتيح في `StorageKeys`) حول `flutter_secure_storage` و`shared_preferences`. أسماء المفاتيح هي صيغة البيانات على الأجهزة التي تحمل إصدارات منشورة: اقرأ `doc/storage.md` قبل إعادة تسمية أي مفتاح. لا تستدعِ `SharedPreferences.getInstance()` مباشرة من الميزات.
 
-- **يُفضَّل استخدام استيرادات `package:`** (`package:acits_flutter/...`) بدلًا من الاستيرادات النسبية (relative). يوفّر كل مجلد شاشة ملف تجميع (barrel) باسم `<feature>.dart`؛ ملف التجميع العام للمشروع `export.dart` يعيد تصدير العناصر المشتركة.
+- **يُفضَّل استخدام استيرادات `package:`** (`package:<module>/...`) بدلًا من الاستيرادات النسبية (relative). تكشف كل وحدة عن ملف barrel واحد هو `<module>.dart`، ولا تستورد الحزم الأخرى سواه؛ ولا يجوز الوصول إلى `src/` الخاص بحزمة أخرى.
 
 - **التعليقات التوثيقية (doc-comments) تُكتب باللغة الروسية** لتتوافق مع قاعدة الكود الحالية.
 
 ### هيكل المشروع
 
 ```text
-lib/
-├── api/           # طبقة HTTP المولَّدة من Chopper/OpenAPI (لا تُعدَّل)
-├── di/            # حاوية get_it + injectable
-├── domain/        # نماذج المجال (domain) بلغة Dart الصرفة
-├── generated/     # LocaleKeys المولَّدة (لا تُعدَّل)
-├── navigation/    # إعدادات go_router (app_router.dart، AppRoutes)
-├── res/           # رموز التصميم (الألوان، الأنماط، الأيقونات)
-├── service/       # خدمات قابلة للحقن مجمّعة حسب الاهتمام
-├── ui/
-│   ├── screen/<feature>/   # bloc-or-cubit / view / model لكل شاشة
-│   └── widget/             # ودجتس مشتركة على مستوى التطبيق
-├── util/          # أدوات مساعدة، DataState، bloc_ext
-└── export.dart    # ملف التجميع العام للمشروع
+acits_flutter/
+├── lib/                  # التطبيق الجذر: نقطة الدخول، مسار بدء التشغيل AppTask، تجميع حقن التبعيات
+│   └── di/               # حاوية get_it + injectable
+├── test/dev/             # نقطة دخول نسخة dev وأدوات التصحيح (خارج lib/)
+└── modules/
+    ├── base/             # الحزم الأساسية، مجلد لكل حزمة:
+    │   ├── util/         # Result/Failure و DataState و AppTask والتسجيل (logging)
+    │   ├── network/      # عميل dio والمعترِضات (interceptors)
+    │   ├── core/         # domain/ (الكيانات المشتركة وواجهات المستودعات) + api/ (المنافذ، كائنات DTO الخاصة بنا، محوّل swagger_parser)
+    │   ├── navigation/   # ثوابت المسارات
+    │   ├── localization/ # LocaleKeys المولَّد (لا يُعدَّل)
+    │   ├── observability/# تقارير الأخطاء، التحليلات، تنقية البيانات
+    │   └── di/           # نسخة getIt
+    ├── ui_kit/           # رموز Material 3، نقاط التوقف، AdaptiveScaffold، المكوّنات
+    ├── animals/ · …      # حزم الميزات: data / domain / presentation
+    ├── app_services/     # الخدمات التي تربط الميزات: الجلسة، التخزين، سجلات حقن التبعيات
+    └── shell/            # الشاشات التي تجمع الميزات، شجرة الموجّه (router)
 ```
 
 ---
@@ -259,7 +262,7 @@ lib/
 - [ ] الكود منسَّق: `fvm dart format -l 120 lib test`.
 - [ ] التحليل الساكن (static analysis) نظيف: `fvm flutter analyze`.
 - [ ] جميع الاختبارات ناجحة: `fvm flutter test`.
-- [ ] تمت إعادة توليد الكود المولَّد إذا تغيّر أي تعليق توضيحي من نوع `@injectable` / `@JsonSerializable` / Chopper: `fvm dart run build_runner build --delete-conflicting-outputs`.
+- [ ] تمت إعادة توليد الكود المولَّد إذا تغيّر أي تعليق توضيحي من نوع `@injectable` / `@JsonSerializable`: `fvm dart run build_runner build --delete-conflicting-outputs`؛ وإذا تغيّرت مواصفة OpenAPI: `melos genapi`.
 - [ ] تمت إضافة مفاتيح التوطين الجديدة إلى **كلا** الملفين `en.json` و`ru.json`، وتمت إعادة توليد `LocaleKeys`.
 - [ ] لا توجد نصوص ظاهرة للمستخدم مكتوبة مباشرة (hardcoded) متبقية في واجهة المستخدم.
 - [ ] الالتزامات (commits) تتبع معيار Conventional Commits.
