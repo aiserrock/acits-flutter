@@ -52,6 +52,7 @@ analyze() {
   "${FLUTTER[@]}" analyze --fatal-infos --fatal-warnings
   "${DART[@]}" run tool/check_package_graph.dart
   tool/ci/check_flutter_pins.sh
+  tool/ci/check_text_styles.sh
 }
 
 # Root app plus every workspace package with a test/ folder. `modules/base/*`

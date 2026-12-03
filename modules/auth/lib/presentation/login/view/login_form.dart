@@ -55,10 +55,7 @@ class LoginForm extends StatelessWidget {
               const _SubmitButton(),
               MaterialButton(
                 onPressed: () => _onRegistration(context),
-                child: Text(
-                  LocaleKeys.loginToRegistration.tr(),
-                  style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                ),
+                child: Text(LocaleKeys.loginToRegistration.tr(), style: context.appTextStyles.link),
               ),
               const SizedBox(height: 8.0),
               localeSwitcher,
@@ -107,7 +104,7 @@ class LoginForm extends StatelessWidget {
               auth: context.read<LoginBloc>().authService,
               initialEmail: context.read<LoginBloc>().state.name.value,
             ),
-            child: Text(LocaleKeys.loginForgetPass.tr(), style: TextStyle(color: context.appColors.textSecondary)),
+            child: Text(LocaleKeys.loginForgetPass.tr(), style: context.appTextStyles.secondaryAction),
           ),
         ),
       ],
@@ -145,12 +142,8 @@ class _NameInput extends StatelessWidget {
                   errorText: state.name.isNotValid ? '' : null,
                   hintText: LocaleKeys.loginLoginHint.tr(),
                   labelText: LocaleKeys.loginLoginLabel.tr(),
-                  floatingLabelStyle: TextStyle(
-                    color: state.focusTarget.isName
-                        ? Theme.of(context).colorScheme.primary
-                        : context.appColors.textSecondary,
-                  ),
-                  errorStyle: const TextStyle(fontSize: 0.0),
+                  floatingLabelStyle: context.appTextStyles.fieldLabel(focused: state.focusTarget.isName),
+                  errorStyle: context.appTextStyles.collapsedFieldError,
                   focusedBorder: UnderlineInputBorder(
                     borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2.0),
                   ),
@@ -205,12 +198,8 @@ class _PasswordInput extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: LocaleKeys.loginPassLabel.tr(),
                   errorText: state.password.isNotValid ? '' : null,
-                  floatingLabelStyle: TextStyle(
-                    color: state.focusTarget.isPassword
-                        ? Theme.of(context).colorScheme.primary
-                        : context.appColors.textSecondary,
-                  ),
-                  errorStyle: const TextStyle(fontSize: 0.0),
+                  floatingLabelStyle: context.appTextStyles.fieldLabel(focused: state.focusTarget.isPassword),
+                  errorStyle: context.appTextStyles.collapsedFieldError,
                   suffixIcon: CupertinoButton(
                     onPressed: () => context.read<LoginBloc>().add(const LoginPassObscureChanged()),
                     child: state.passObscured ? passwordVisibleIcon : passwordHiddenIcon,

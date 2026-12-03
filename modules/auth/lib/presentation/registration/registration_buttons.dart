@@ -101,10 +101,7 @@ class RegistrationLoginBtn extends StatelessWidget {
           builder: (context) {
             return MaterialButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                LocaleKeys.loginEntryBtn.tr(),
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
+              child: Text(LocaleKeys.loginEntryBtn.tr(), style: context.appTextStyles.link),
             );
           },
         ),

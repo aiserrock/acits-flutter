@@ -51,6 +51,32 @@ void main() {
       expect(styles.caption.color, secondary);
     });
 
+    testWidgets('action, field and badge tokens in the $name theme', (tester) async {
+      final (styles, ambient) = await _styles(tester, theme);
+      final scheme = ambient.colorScheme;
+      final secondary = ambient.extension<AppColors>()!.textSecondary;
+
+      expect(styles.listRecordId.fontSize, 16.0);
+      expect(styles.listRecordId.height, ambient.textTheme.bodyMedium!.height);
+
+      expect(styles.drawerTitle.fontSize, 24.0);
+      expect(styles.drawerTitle.fontWeight, FontWeight.w500);
+
+      expect(styles.link.color, scheme.primary);
+      expect(styles.secondaryAction.color, secondary);
+      expect(styles.destructiveAction.color, scheme.error);
+
+      expect(styles.fieldLabel(focused: true).color, scheme.primary);
+      expect(styles.fieldLabel(focused: false).color, secondary);
+      expect(styles.collapsedFieldError.fontSize, 0.0);
+
+      final badge = styles.counterBadge(scheme.onPrimary);
+      expect(badge.fontSize, 10.0);
+      expect(badge.height, 1.5);
+      expect(badge.fontWeight, FontWeight.w600);
+      expect(badge.color, scheme.onPrimary);
+    });
+
     testWidgets('tokens keep the line height of the slot they are built from ($name)', (tester) async {
       final (styles, ambient) = await _styles(tester, theme);
 
