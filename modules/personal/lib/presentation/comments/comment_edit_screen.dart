@@ -73,10 +73,7 @@ class _CommentEditViewState extends State<_CommentEditView> {
         onPressed: () => Navigator.of(context).pop(),
         icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
       ),
-      title: Text(
-        cubit.isEdit ? LocaleKeys.commentTitleEdit.tr() : LocaleKeys.commentTitleNew.tr(),
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-      ),
+      title: Text(cubit.isEdit ? LocaleKeys.commentTitleEdit.tr() : LocaleKeys.commentTitleNew.tr()),
       centerTitle: true,
       actions: [
         CupertinoButton(

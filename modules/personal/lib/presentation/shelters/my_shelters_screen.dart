@@ -46,7 +46,7 @@ class _MySheltersView extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(LocaleKeys.personMyShelters.tr(), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        title: Text(LocaleKeys.personMyShelters.tr()),
         centerTitle: true,
       ),
       body: ContentWidth(

@@ -196,7 +196,7 @@ class _MainViewState extends State<_MainView> {
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface),
             ),
           )
-        : Text(LocaleKeys.mainTitle.tr(), style: TextStyle(color: Theme.of(context).colorScheme.onSurface));
+        : Text(LocaleKeys.mainTitle.tr());
   }
 
   void _openDebug(BuildContext context) {
@@ -264,7 +264,7 @@ class _MainScreenContent extends StatelessWidget {
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [Assets.common.emptyState.svg()]),
                     Text(
                       isSearching ? LocaleKeys.commonNotFound.tr() : LocaleKeys.mainEmptyState.tr(),
-                      style: TextStyle(fontSize: 16.0, color: context.appColors.textSecondary),
+                      style: context.appTextStyles.emptyState,
                     ),
                   ],
                 ),

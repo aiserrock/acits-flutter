@@ -41,10 +41,7 @@ class _EmailConfirmationView extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(
-          LocaleKeys.regEmaiConfirmation.tr(),
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
+        title: Text(LocaleKeys.regEmaiConfirmation.tr()),
         centerTitle: true,
       ),
       body: SafeArea(

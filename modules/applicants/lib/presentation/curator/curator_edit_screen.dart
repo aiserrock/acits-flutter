@@ -70,10 +70,7 @@ class _CuratorEditViewState extends State<_CuratorEditView> {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(
-          cubit.isEdit ? LocaleKeys.curatorEdit.tr() : LocaleKeys.curatorAdd.tr(),
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
+        title: Text(cubit.isEdit ? LocaleKeys.curatorEdit.tr() : LocaleKeys.curatorAdd.tr()),
         centerTitle: true,
       ),
       floatingActionButton: BlocBuilder<CuratorEditCubit, DataState<Curator>>(

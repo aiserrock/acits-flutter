@@ -144,10 +144,7 @@ class _DocViewerViewState extends State<_DocViewerView> {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(
-          widget.title ?? LocaleKeys.docViewerTitle.tr(),
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
+        title: Text(widget.title ?? LocaleKeys.docViewerTitle.tr()),
         centerTitle: true,
         actions: [
           if (wide) ...[

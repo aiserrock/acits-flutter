@@ -203,7 +203,7 @@ class _AnimalsViewState extends State<AnimalsView> {
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface),
             ),
           )
-        : Text(LocaleKeys.commonAnimals.tr(), style: TextStyle(color: Theme.of(context).colorScheme.onSurface));
+        : Text(LocaleKeys.commonAnimals.tr());
   }
 
   Widget _buildScreenContent(AnimalsState state, List<AnimalListItem> data) {
@@ -274,7 +274,7 @@ class _AnimalsViewState extends State<AnimalsView> {
             children: [
               if (widget.emptyStateIllustration != null)
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [widget.emptyStateIllustration!]),
-              Text(message, style: TextStyle(fontSize: 16.0, color: Theme.of(context).textTheme.bodyMedium?.color)),
+              Text(message, style: context.appTextStyles.emptyState),
             ],
           ),
         ),

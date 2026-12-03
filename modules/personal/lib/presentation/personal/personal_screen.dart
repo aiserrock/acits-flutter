@@ -71,7 +71,7 @@ class _PersonalViewState extends State<_PersonalView> {
           onPressed: () => Navigator.of(context).pop(),
           icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(LocaleKeys.personMyData.tr(), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        title: Text(LocaleKeys.personMyData.tr()),
         centerTitle: true,
       ),
       floatingActionButton: BlocBuilder<PersonalCubit, PersonalState>(

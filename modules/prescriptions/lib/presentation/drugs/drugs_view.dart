@@ -112,7 +112,7 @@ class _DrugsViewState extends State<DrugsView> {
   Widget _buildTitle(DrugsState state) {
     final theme = Theme.of(context);
     if (!state.isSearchActive) {
-      return Text(LocaleKeys.commonDrugs.tr(), style: TextStyle(color: theme.colorScheme.onSurface));
+      return Text(LocaleKeys.commonDrugs.tr());
     }
     return SizedBox(
       height: 40.0,
@@ -210,11 +210,7 @@ class _DrugsViewState extends State<DrugsView> {
         child: Padding(
           padding: const EdgeInsets.all(20.0),
           child: Center(
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16.0, color: Theme.of(context).textTheme.bodyMedium?.color),
-            ),
+            child: Text(message, textAlign: TextAlign.center, style: context.appTextStyles.emptyState),
           ),
         ),
       ),
