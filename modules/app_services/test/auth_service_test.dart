@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:util/util.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:navigation/navigation.dart';
 
 class MockAuthApiPort extends Mock implements AuthApiPort {}
 
@@ -13,6 +14,18 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 class MockEmailConfirmRepository extends Mock implements EmailConfirmRepository {}
 
 class MockPreferenceStorage extends Mock implements PreferenceStorage {}
+
+/// Records where the service navigated.
+class _RecordingNavigator implements AppNavigator {
+  final went = <String>[];
+  final pushed = <String>[];
+
+  @override
+  void go(String location) => went.add(location);
+
+  @override
+  void push(String location) => pushed.add(location);
+}
 
 DioException _dio(int status) => DioException(
   requestOptions: RequestOptions(path: '/'),
@@ -28,6 +41,7 @@ void main() {
   late MockAuthApiPort api;
   late MockAuthRepository authRepo;
   late MockEmailConfirmRepository confirmRepo;
+  late _RecordingNavigator navigator;
   late MockPreferenceStorage prefs;
   late AuthService service;
 
@@ -62,7 +76,8 @@ void main() {
     confirmRepo = MockEmailConfirmRepository();
     prefs = MockPreferenceStorage();
     when(() => authRepo.setRefresh(any())).thenAnswer((_) async {});
-    service = AuthService(api, authRepo, confirmRepo, prefs);
+    navigator = _RecordingNavigator();
+    service = AuthService(api, authRepo, confirmRepo, prefs, navigator);
   });
 
   group('login', () {
@@ -126,6 +141,25 @@ void main() {
       when(() => api.refresh('r', any())).thenThrow(offline());
       expect(await service.tryRefreshLastAuth(), isFalse);
       verifyNever(() => authRepo.clearRefresh());
+    });
+  });
+
+  group('logout', () {
+    test('clears the session, forgets the stored tokens and opens the login screen', () async {
+      when(() => api.login('u', 'p')).thenAnswer((_) async => const TokenPairDto(access: 'a', refresh: 'r'));
+      await service.login('u', 'p');
+      when(() => authRepo.clearRefresh()).thenAnswer((_) async {});
+      final sessions = <int?>[];
+      service.addSessionListener(sessions.add);
+
+      service.logout();
+
+      expect(service.access, isNull);
+      verify(() => authRepo.clearRefresh()).called(1);
+      verify(() => prefs.currentShelterId = null).called(1);
+      expect(sessions, [null]);
+      expect(navigator.went, [Routes.login]);
+      expect(navigator.pushed, isEmpty);
     });
   });
 

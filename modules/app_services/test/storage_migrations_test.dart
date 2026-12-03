@@ -1,7 +1,6 @@
 import 'package:app_services/src/service/shared_pref/preference_storage.dart';
 import 'package:app_services/src/service/storage/storage_keys.dart';
 import 'package:app_services/src/service/storage/storage_migrations.dart';
-import 'package:di/di.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,12 +31,10 @@ void main() {
 
   test('existing values stay readable through PreferenceStorage after migration', () async {
     final prefs = await _prefs();
-    getIt.registerSingleton<SharedPreferences>(prefs);
-    addTearDown(getIt.reset);
 
     await StorageMigrations.run(prefs);
 
-    final storage = PreferenceStorage();
+    final storage = PreferenceStorage(prefs);
     expect(storage.isFirstLaunch, false);
     expect(storage.currentShelterId, 7);
     expect(storage.readCollectionEnabled(), true);

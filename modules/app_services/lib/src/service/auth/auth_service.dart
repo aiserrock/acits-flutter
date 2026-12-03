@@ -4,10 +4,8 @@ import 'package:auth/auth.dart' show AuthSessionApi, AdminRegistrationInput, Wor
 import 'package:collection/collection.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 
-import 'package:di/di.dart';
 import 'package:navigation/navigation.dart';
 import 'package:app_services/src/service/auth/auth_repository.dart';
 import 'package:app_services/src/service/auth/email_confirm_repository.dart';
@@ -24,12 +22,13 @@ const _shelterListDefaultLenght = 25;
 /// ([Shelter]/[CurrentShelterRole]) в `Result<Failure, T>`, как репозитории фич.
 @singleton
 class AuthService extends ChangeNotifier implements AuthSessionApi {
-  AuthService(this._authApi, this._authRepository, this._confirmRepository, this._preferenceStorage);
+  AuthService(this._authApi, this._authRepository, this._confirmRepository, this._preferenceStorage, this._navigator);
 
   final AuthApiPort _authApi;
   final AuthRepository _authRepository;
   final EmailConfirmRepository _confirmRepository;
   final PreferenceStorage _preferenceStorage;
+  final AppNavigator _navigator;
 
   String? _access;
   String? _refreshValue;
@@ -152,7 +151,7 @@ class AuthService extends ChangeNotifier implements AuthSessionApi {
     _preferenceStorage.currentShelterId = null;
     _notifySession(null);
     notifyListeners();
-    getIt<GoRouter>().go(Routes.login);
+    _navigator.go(Routes.login);
   }
 
   /// Попробовать обновить авторизацию из прошлой сессии если срок

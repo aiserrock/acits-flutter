@@ -1,4 +1,3 @@
-import 'package:di/di.dart';
 import 'package:injectable/injectable.dart';
 import 'package:observability/observability.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,7 +9,9 @@ const _collectionEnabledKey = StorageKeys.collectionEnabled;
 
 @injectable
 class PreferenceStorage implements CollectionPreferenceStore {
-  SharedPreferences get _sp => getIt.get<SharedPreferences>();
+  PreferenceStorage(this._sp);
+
+  final SharedPreferences _sp;
 
   bool? get isFirstLaunch => _sp.getBool(_isFirstKey);
 

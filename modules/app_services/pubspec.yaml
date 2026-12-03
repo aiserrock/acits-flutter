@@ -41,8 +41,6 @@ dependencies:
   media:
     path: ../media
 
-  # Context-less navigation (logout/deeplink) resolves GoRouter from getIt.
-  go_router: ^18.1.5
   # DI.
   injectable: ^3.0.0
   get_it: ^9.2.1

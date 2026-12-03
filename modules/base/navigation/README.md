@@ -8,6 +8,8 @@ are safe to share without creating a dependency cycle.
 
 - **`Routes`** — kebab-case path constants (the single source of truth for URLs).
 - **Param codecs** — typed encode/decode helpers for path and query parameters.
+- **`AppNavigator`** — context-free `go` / `push` for services (logout, deep
+  links); implemented over `GoRouter` in `shell`.
 
 ## Dependency rule
 

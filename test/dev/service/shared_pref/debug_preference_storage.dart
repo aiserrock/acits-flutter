@@ -16,6 +16,9 @@ const _customUrlKey = 'customUrl';
 @injectable
 @dev
 class DebugPreferenceStorage {
+  // Читается лениво, а не через конструктор: DebugService (жадный синглтон
+  // dev-контейнера) создаётся раньше, чем модуль app_services регистрирует
+  // SharedPreferences.
   SharedPreferences get _sp => getIt.get<SharedPreferences>();
 
   set proxy(String? proxyUrl) {

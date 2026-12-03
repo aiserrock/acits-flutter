@@ -38,6 +38,7 @@ import 'package:dio/dio.dart' as _i361;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:media/media.dart' as _i249;
+import 'package:navigation/navigation.dart' as _i1058;
 import 'package:network/network.dart' as _i372;
 import 'package:personal/personal.dart' as _i1007;
 import 'package:prescriptions/prescriptions.dart' as _i857;
@@ -60,9 +61,7 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
     final mediaRegister = _$MediaRegister();
     final prescriptionsRegister = _$PrescriptionsRegister();
     gh.factory<_i558.FlutterSecureStorage>(() => secureStorageRegister.createSp());
-    gh.factory<_i614.PreferenceStorage>(() => _i614.PreferenceStorage());
     await gh.factoryAsync<_i460.SharedPreferences>(() => sharedPreferenceRegister.createSp(), preResolve: true);
-    gh.singleton<_i542.DeepLinkService>(() => _i542.DeepLinkService());
     gh.factory<_i372.SessionInvalidator>(() => const _i299.AuthServiceSessionInvalidator());
     gh.factory<_i249.PdfjsReadyPort>(() => const _i428.AppPdfjsReady());
     gh.factory<_i249.ImageBytesLoader>(() => _i428.DioImageBytesLoader());
@@ -76,6 +75,8 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i64.DebugService>(() => _i64.DebugService(), registerFor: {_prod});
     gh.factory<_i361.Dio>(() => dioRegister.createDioClient(), registerFor: {_prod});
     gh.factory<_i417.Env>(() => envRegistrer.createEnv(), registerFor: {_prod});
+    gh.singleton<_i542.DeepLinkService>(() => _i542.DeepLinkService(gh<_i1058.AppNavigator>()));
+    gh.factory<_i614.PreferenceStorage>(() => _i614.PreferenceStorage(gh<_i460.SharedPreferences>()));
     gh.factory<_i672.EmailConfirmRepository>(() => _i672.EmailConfirmRepository(gh<_i361.Dio>()));
     gh.factory<_i530.FileRepository>(() => _i530.FileRepository(gh<_i361.Dio>()));
     gh.factory<_i361.Dio>(
@@ -181,8 +182,17 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
         gh<_i358.AuthRepository>(),
         gh<_i672.EmailConfirmRepository>(),
         gh<_i614.PreferenceStorage>(),
+        gh<_i1058.AppNavigator>(),
       ),
     );
+    gh.singleton<_i277.ConfigService>(
+      () => _i277.ConfigService(gh<_i995.SelectionApiPort>(), gh<_i397.AuthService>(), gh<_i614.PreferenceStorage>()),
+    );
+    gh.factory<_i857.PrescriptionAnimalLoader>(
+      () => _i68.AnimalRepositoryPrescriptionAnimalLoader(gh<_i616.AnimalRepository>(), gh<_i397.AuthService>()),
+    );
+    gh.factory<_i857.PrescriptionTypeLabels>(() => _i68.ConfigServicePrescriptionTypeLabels(gh<_i277.ConfigService>()));
+    gh.factory<_i616.AnimalStatusLabels>(() => _i694.ConfigServiceAnimalStatusLabels(gh<_i277.ConfigService>()));
     gh.factory<_i1007.PersonalShelterProvider>(() => _i118.AuthServicePersonalShelter(gh<_i397.AuthService>()));
     gh.factory<_i616.CurrentShelterProvider>(() => _i694.AuthServiceCurrentShelter(gh<_i397.AuthService>()));
     gh.factory<_i616.AnimalPermissions>(() => _i694.AuthServiceAnimalPermissions(gh<_i397.AuthService>()));
@@ -193,20 +203,12 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
     gh.singleton<_i1007.CommentsRepository>(
       () => personalRegister.commentsRepository(gh<_i995.AnimalNotesApiPort>(), gh<_i1007.PersonalShelterProvider>()),
     );
-    gh.singleton<_i277.ConfigService>(
-      () => _i277.ConfigService(gh<_i995.SelectionApiPort>(), gh<_i397.AuthService>(), gh<_i614.PreferenceStorage>()),
-    );
     gh.singleton<_i20.StaffRepository>(
       () => applicantsRegister.staffRepository(gh<_i20.ApplicantsShelterProvider>(), gh<_i995.StaffApiPort>()),
-    );
-    gh.factory<_i857.PrescriptionAnimalLoader>(
-      () => _i68.AnimalRepositoryPrescriptionAnimalLoader(gh<_i616.AnimalRepository>(), gh<_i397.AuthService>()),
     );
     gh.singleton<_i1007.PersonalRepository>(
       () => personalRegister.personalRepository(gh<_i995.ProfileApiPort>(), gh<_i1007.PersonalShelterProvider>()),
     );
-    gh.factory<_i857.PrescriptionTypeLabels>(() => _i68.ConfigServicePrescriptionTypeLabels(gh<_i277.ConfigService>()));
-    gh.factory<_i616.AnimalStatusLabels>(() => _i694.ConfigServiceAnimalStatusLabels(gh<_i277.ConfigService>()));
     gh.factory<_i249.DocumentRepository>(
       () => mediaRegister.documentRepository(gh<_i616.AnimalRepository>(), gh<_i616.CurrentShelterProvider>()),
     );
