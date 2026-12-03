@@ -10,7 +10,9 @@ for file in "$@"; do
   if [ ! -s "$file" ]; then
     echo "Firebase config is missing or empty: $file" >&2
     status=1
-  elif grep -qE 'YOUR_(PROJECT_NUMBER|APP_ID|API_KEY|PROJECT_ID)' "$file"; then
+  # Any YOUR_* token: the templates name their API keys per flavor and platform
+  # (YOUR_PROD_ANDROID_API_KEY, YOUR_DEV_IOS_API_KEY), so a fixed list misses them.
+  elif grep -qE 'YOUR_[A-Z0-9_]+' "$file"; then
     echo "Firebase config still holds template placeholders: $file" >&2
     status=1
   fi
