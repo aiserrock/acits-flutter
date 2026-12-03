@@ -44,9 +44,12 @@ class _FakeGuestDio implements Dio {
 
 /// Fake generated token client — returns models parsed from wire fixtures.
 class _FakeTokenClient implements TokenClient {
-  _FakeTokenClient({this.refreshResult});
+  _FakeTokenClient({this.refreshResult, this.refreshError});
 
   final TokenRefresh? refreshResult;
+
+  /// Thrown by the refresh call instead of returning [refreshResult].
+  final DioException? refreshError;
 
   TokenRefresh? lastRefreshBody;
 
@@ -68,6 +71,7 @@ class _FakeTokenClient implements TokenClient {
     int? xCurrentShelter,
   }) async {
     lastRefreshBody = body;
+    if (refreshError case final error?) throw error;
     return refreshResult!;
   }
 
@@ -218,8 +222,38 @@ void main() {
     test('surfaces empty refresh as null (SimpleJWT without rotation)', () async {
       final refresh = TokenRefresh.fromJson({'access': 'new-acc', 'refresh': ''});
       final result = await _adapter(authedToken: _FakeTokenClient(refreshResult: refresh)).refresh('old', 'old-acc');
-      expect(result.access, 'new-acc');
-      expect(result.refresh, isNull);
+      expect(result?.access, 'new-acc');
+      expect(result?.refresh, isNull);
+    });
+
+    DioException rejected(int status) => DioException(
+      requestOptions: RequestOptions(path: '/api/token/refresh/'),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: '/api/token/refresh/'),
+        statusCode: status,
+      ),
+      type: DioExceptionType.badResponse,
+    );
+
+    for (final status in [400, 401, 403]) {
+      test('a $status means the refresh token was rejected: null, not an exception', () async {
+        final adapter = _adapter(authedToken: _FakeTokenClient(refreshError: rejected(status)));
+        expect(await adapter.refresh('old', 'old-acc'), isNull);
+      });
+    }
+
+    test('a 5xx is rethrown: the server never judged the refresh token', () async {
+      final adapter = _adapter(authedToken: _FakeTokenClient(refreshError: rejected(503)));
+      await expectLater(adapter.refresh('old', 'old-acc'), throwsA(isA<DioException>()));
+    });
+
+    test('a network failure is rethrown', () async {
+      final offline = DioException(
+        requestOptions: RequestOptions(path: '/'),
+        type: DioExceptionType.connectionError,
+      );
+      final adapter = _adapter(authedToken: _FakeTokenClient(refreshError: offline));
+      await expectLater(adapter.refresh('old', 'old-acc'), throwsA(isA<DioException>()));
     });
   });
 

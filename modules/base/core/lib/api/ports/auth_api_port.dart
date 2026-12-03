@@ -19,7 +19,13 @@ abstract interface class AuthApiPort {
 
   /// `POST /api/token/refresh/` — refreshes the access token. [refresh]/[access]
   /// are the current tokens (authed path uses the interceptor's token anyway).
-  Future<TokenRefreshDto> refresh(String? refresh, String? access);
+  ///
+  /// Returns `null` when the server rejected the refresh token (400, 401 or
+  /// 403): the session is over. Anything else that goes wrong (no network, a
+  /// timeout, a 5xx) is thrown as it is: the session is still alive and the
+  /// caller must not log the user out. Telling the two apart needs the
+  /// transport error, so it is decided here and not above the port.
+  Future<TokenRefreshDto?> refresh(String? refresh, String? access);
 
   /// `GET /api/v1/users/me/shelters/` — the caller's shelters (authed). Returns
   /// the unwrapped `results` list.

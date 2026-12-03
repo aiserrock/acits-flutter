@@ -121,9 +121,10 @@ void main() {
       expect(service.access, 'a2');
     });
 
-    test('returns null when the server rejects the refresh token', () async {
-      when(() => api.refresh('r', any())).thenThrow(_dio(401));
+    test('returns null and keeps the access token when the port reports a rejected refresh', () async {
+      when(() => api.refresh('r', any())).thenAnswer((_) async => null);
       expect(await service.refreshToken(refresh: 'r'), isNull);
+      expect(service.access, isNull);
     });
 
     test('rethrows a network failure instead of reporting the session as ended', () async {
