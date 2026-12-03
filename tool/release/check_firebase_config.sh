@@ -12,7 +12,10 @@ for file in "$@"; do
     status=1
   # Any YOUR_* token: the templates name their API keys per flavor and platform
   # (YOUR_PROD_ANDROID_API_KEY, YOUR_DEV_IOS_API_KEY), so a fixed list misses them.
-  elif grep -qE 'YOUR_[A-Z0-9_]+' "$file"; then
+  # The iOS templates also carry an app id and an API key that only have the
+  # right format (the SDK aborts the app on a malformed one); those are matched
+  # by value.
+  elif grep -qE 'YOUR_[A-Z0-9_]+|:ios:0{16}|>A0{38}<' "$file"; then
     echo "Firebase config still holds template placeholders: $file" >&2
     status=1
   fi

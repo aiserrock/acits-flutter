@@ -67,7 +67,13 @@ extension _AnimalDetailHeader on _AnimalDetailViewState {
                 ],
               ),
               builder: (context, opacity, child) {
-                return Opacity(opacity: Curves.easeInOutExpo.transform(opacity), child: child);
+                // While the collapsed title is fully transparent it must not take
+                // taps either: its invisible name and id sat over the photo and
+                // swallowed the tap that opens the gallery.
+                return IgnorePointer(
+                  ignoring: opacity == 0,
+                  child: Opacity(opacity: Curves.easeInOutExpo.transform(opacity), child: child),
+                );
               },
             ),
           ),

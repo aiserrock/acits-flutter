@@ -68,6 +68,9 @@ target.build_configurations.each do |config|
     'DEVELOPMENT_TEAM' => TEAM,
     'CODE_SIGN_STYLE' => 'Automatic',
     'IPHONEOS_DEPLOYMENT_TARGET' => '15.0',
+    # The bundle has no Info.plist of its own; without this Xcode refuses to
+    # sign it ("target does not have an Info.plist file").
+    'GENERATE_INFOPLIST_FILE' => 'YES',
     'SWIFT_VERSION' => '5.0',
   )
   config.build_settings.delete('ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES')

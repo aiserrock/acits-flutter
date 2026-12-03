@@ -263,6 +263,12 @@ acits_flutter/
   tool/ci/e2e_mock.sh
   ```
 
+  السيناريوهات نفسها على محاكي iOS، حيث يكون خادم mock على `localhost`:
+
+  ```bash
+  MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
+  ```
+
 يجب أن تُشحَن الميزات الجديدة مع اختبارات. يجب أن تتضمّن إصلاحات الأخطاء اختبار انحدار (regression) عندما يكون ذلك عمليًا.
 
 ---

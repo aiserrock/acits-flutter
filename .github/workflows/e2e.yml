@@ -17,6 +17,8 @@ on:
       - mockoon/**
       - tool/ci/e2e_mock.sh
       - .github/workflows/e2e.yml
+      - ios/RunnerUITests/**
+      - ios/Runner.xcodeproj/**
   workflow_dispatch:
 
 concurrency:
@@ -32,9 +34,39 @@ env:
 
 jobs:
   patrol:
-    name: Patrol against Mockoon (Android emulator)
+    name: Patrol against Mockoon (Android emulator, ${{ matrix.shard.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # One emulator does not last the whole set: it went offline in the middle of
+    # the seventh scenario, as it had in the fourth on a heavier image. Each
+    # shard runs a few scenarios on its own fresh emulator.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - name: start
+            targets: >-
+              --target integration_test/app_smoke_test.dart
+              --target integration_test/auth_login_test.dart
+              --target integration_test/auth_reauth_test.dart
+              --target integration_test/registration_screen_test.dart
+          - name: tabs
+            targets: >-
+              --target integration_test/today_tab_test.dart
+              --target integration_test/animals_tab_test.dart
+              --target integration_test/animal_card_test.dart
+              --target integration_test/comment_edit_test.dart
+          # The heaviest screens (system pickers, the image editor, the PDF
+          # renderer) get an emulator each: with two of them in one shard the
+          # emulator went offline in the photo editor.
+          - name: prescription
+            targets: --target integration_test/prescription_add_test.dart
+          - name: photo
+            # The editor's export does not finish under software rendering; CI
+            # checks that the original opens in the editor and closes back.
+            targets: --target integration_test/photo_edit_test.dart --dart-define=ACITS_E2E_EXPORT_PHOTO=false
+          - name: pdf
+            targets: --target integration_test/pdf_view_test.dart
     env:
       # GitHub-hosted emulators are x86_64; the app ships ARM only (see the
       # abiFilters in android/app/build.gradle).
@@ -108,7 +140,29 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: tool/ci/e2e_mock.sh
+          script: tool/ci/e2e_mock.sh ${{ matrix.shard.targets }}
+
+      # Once more on a new emulator, only when the first one went offline with
+      # no scenario failed (tool/ci/e2e_mock.sh leaves the marker). A failed
+      # scenario is never retried.
+      - name: Run the scenarios again on a fresh emulator
+        if: failure() && hashFiles('build/e2e/infra-failure') != ''
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          # The Automated Test Device image: built for CI, lighter than google_apis.
+          # With google_apis the emulator process died in the middle of the fourth
+          # scenario, twice in a row at the same place.
+          target: aosp_atd
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: tool/ci/e2e_mock.sh ${{ matrix.shard.targets }}
 
       # What the machine looked like when the run ended: a dead emulator leaves no
       # test report, and memory or disk exhaustion is the usual cause.
@@ -125,7 +179,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.shard.name }}
           path: |
             build/e2e/
             build/app/reports/androidTests/

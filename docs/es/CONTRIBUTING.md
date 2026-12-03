@@ -263,6 +263,12 @@ Para añadir una cadena de texto:
   tool/ci/e2e_mock.sh
   ```
 
+  Los mismos escenarios en un simulador de iOS, donde el servidor mock es `localhost`:
+
+  ```bash
+  MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
+  ```
+
 Las nuevas funcionalidades deben incluir pruebas. Las correcciones de errores deben incluir una prueba de regresión cuando sea práctico.
 
 ---

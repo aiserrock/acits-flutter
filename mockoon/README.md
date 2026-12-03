@@ -53,8 +53,23 @@ tool/ci/e2e_mock.sh --target integration_test/auth_login_test.dart
 останавливает. Нужны Node.js (npx) и `patrol_cli`. Тот же скрипт раз в неделю запускает
 workflow **E2E** (`.github/workflows/e2e.yml`).
 
+На симуляторе iOS мок доступен как `localhost`:
+
+```bash
+MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <id симулятора>      # id — из `xcrun simctl list devices`
+```
+
+Одиннадцать сценариев: вход, повторный вход, вкладки «Сегодня» и «Животные», карточка
+животного, добавление назначения (выбор даты, времени, препарата и дозировки), правка
+комментария, редактирование загруженного фото, просмотр PDF-карточки, экран регистрации,
+смоук локализации.
+
 Сценарии рассчитаны на телефонный эмулятор: на планшете нижнюю панель сменяет боковая.
-Отдельное разрешение на HTTP не требуется — dev-сборка ходит на `10.0.2.2` как есть.
+Отдельное разрешение на HTTP не требуется — dev-сборка ходит на `10.0.2.2` и на `localhost`
+как есть. Два прогона одновременно на одной машине запускать нельзя: Patrol занимает
+фиксированные порты, второй прогон не находит ни одного сценария (скрипт в этом случае
+завершается ошибкой). Сценарию с фото нужен интернет: картинки мок-набора лежат на внешнем
+хостинге.
 
 ## Переключение между организациями
 
@@ -76,7 +91,7 @@ workflow **E2E** (`.github/workflows/e2e.yml`).
 > curl -s -H "x-current-shelter: 2" localhost:3000/api/v1/animals/ | jq '.results[].name'
 > ```
 
-## Что внутри (79 маршрутов)
+## Что внутри (80 маршрутов)
 
 | Группа | Эндпоинты |
 |---|---|
@@ -84,7 +99,7 @@ workflow **E2E** (`.github/workflows/e2e.yml`).
 | Профиль | `GET/PATCH /api/v1/users/me/`, `.../change_password/` |
 | Сброс пароля / верификация | `users/reset-password/`, `.../complete/`, `.../confirm/:uidb64/:token/`, `users/verify-email/…`, `users/verify-worker/…` |
 | Приюты | `me/shelters/`, `me/shelters/current/`, `available-shelters/`, `shelters/`, `shelters/:id/` |
-| Животные | `animals/`, `animals/:id/`, `species/`, `attributes/`, `stats/`, `:id/files/`, `:id/history/`, `:id/restore/` |
+| Животные | `animals/`, `animals/:id/`, `species/`, `attributes/`, `stats/`, `:id/files/`, `:id/history/`, `:id/history/pdf/` (одностраничный PDF), `:id/restore/` |
 | Усыновления / Передержки / Выпуски | `animals/:id/adoptions/`, `.../overstays/`, `.../releases/` (+ `:id/`) |
 | Заметки | `animals/notes/`, `animals/notes/:id/` |
 | Кураторы / Заявители / Усыновители / Передержчики | `curators/`, `applicants/`, `adopters/`, `animal_sitters/` (+ `:id/`) |
@@ -137,7 +152,7 @@ error-варианту** (он станет активным, зелёная т�
 
 Набор ошибок зависит от типа маршрута: auth-логин → 401/400/429/500; detail-GET →
 404/401/403/500; создание → 400/401/403/500; verify/reset-flow → 400 invalid_link/bad_user/
-bad_shelter + 500; и т.д. Всего ~317 error-вариантов на 79 маршрутах.
+bad_shelter + 500; и т.д. Всего ~320 error-вариантов на 80 маршрутах.
 
 > После проверки не забудь вернуть активным успешный ответ (обычно первый в списке).
 
