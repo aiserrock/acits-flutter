@@ -68,6 +68,12 @@ También se requiere un toolchain de Android y/o iOS funcional (Android Studio /
    git remote add upstream git@github.com:aiserrock/acits-flutter.git
    ```
 
+   > **Los pasos 3 y 4 en un solo comando.** `tool/bootstrap.sh` instala el SDK fijado, copia las plantillas de configuración que falten y obtiene las dependencias. Se puede ejecutar de nuevo: los archivos de configuración existentes no se tocan.
+   >
+   > ```bash
+   > tool/bootstrap.sh            # add --hooks to enable the pre-commit format check
+   > ```
+
 3. **Obtén las dependencias:**
 
    ```bash

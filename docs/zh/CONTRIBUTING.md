@@ -68,6 +68,12 @@ fvm dart <command>
    git remote add upstream git@github.com:aiserrock/acits-flutter.git
    ```
 
+   > **一条命令完成第 3、4 步。** `tool/bootstrap.sh` 会安装固定版本的 SDK、复制缺失的配置模板并拉取依赖。可以重复运行：已存在的配置文件不会被改动。
+   >
+   > ```bash
+   > tool/bootstrap.sh            # --hooks: pre-commit format check
+   > ```
+
 3. **拉取依赖：**
 
    ```bash
