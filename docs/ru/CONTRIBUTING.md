@@ -85,7 +85,7 @@ fvm dart <команда>
 
    > Шаблон `key.properties.example` в `android/keystore/` работает так же, если нужно локально настроить подпись.
 
-5. **Сгенерируйте код.** Проект использует кодогенерацию для DI (injectable), сериализации JSON, Chopper и локализации:
+5. **Сгенерируйте код.** Два независимых прохода: `build_runner` для DI (injectable), ассетов и JSON, и отдельно `melos genapi` для API-клиента (нужен только при изменении `doc/api/openapi.json`, сгенерированный клиент закоммичен):
 
    ```bash
    fvm dart run build_runner build --delete-conflicting-outputs
@@ -157,48 +157,49 @@ docs: update contributing guide for FVM 3.50
 
 ## Стандарты кода
 
-- **Длина строки — 100** (не дефолтные 80 в Dart). Форматируйте каждое изменение:
+- **Длина строки — 120** (не дефолтные 80 в Dart). Форматируйте каждое изменение:
 
   ```bash
-  fvm dart format -l 100 lib test
+  fvm dart format -l 120 lib test
   ```
 
-- **Управление состоянием — `flutter_bloc` Cubit** вместе с sealed-типом `DataState<T>` (`lib/util/data_state.dart`), отображаемым через `DataStateBuilder`. Cubit'ы эмитят через `safeEmit` (`lib/util/bloc_ext.dart`), чтобы не эмитить после закрытия. Поля форм используют `formz`; модели — `equatable`.
+- **Управление состоянием — `flutter_bloc`** вместе с общим sealed-типом `DataState<T>` из пакета `util`, отображаемым через `DataStateBuilder`. Cubit'ы эмитят через `safeEmit` (расширение из `util`), чтобы не эмитить после закрытия. Поля форм используют `formz`; модели — `equatable`. `freezed` не используется.
 
 - **События и состояния — sealed-классы.** Там, где используется полноценный BLoC, объявляйте его события и состояния как sealed-классы, прикреплённые к файлу блока. Для простых экранов «запрос/ответ» предпочтителен Cubit с `DataState<T>`.
 
-- **Навигация — `go_router`** (`lib/navigation/app_router.dart`). Маршруты объявлены как константы в `AppRoutes`; сложные объекты передаются через `extra` и кодируются через `AppExtraCodec`. Не используйте императивные вызовы `Navigator` и именованные маршруты.
+- **Навигация — `go_router`** с интерфейсами `RouterService` у каждой фичи: фича не импортирует go_router и маршруты приложения, контракт реализует `shell` и передаёт его внутрь. Маршрут несёт идентификаторы в **пути и query, а не в `extra`**: экран должен восстанавливаться после перезагрузки страницы и по вставленной ссылке. Не используйте императивные вызовы `Navigator` и именованные маршруты.
 
 - **Внедрение зависимостей — `get_it` + `injectable` 3.** `initDi()` вызывается в `main` перед `runApp`. Перезапускайте `build_runner` после изменения любой аннотации `@injectable`. **Не регистрируйте Cubit/BLoC в DI** — предоставляйте их через `BlocProvider` на уровне виджета экрана, а зависимости передавайте через конструктор. `getIt` читается только там, где собираются экраны (билдеры роутера в `modules/shell`), и никогда внутри Cubit или виджета.
 
-- **Сеть — Chopper + Dio,** сгенерированные из OpenAPI-спецификации в `doc/api/` в каталог `lib/gen/api/`. Никогда не редактируйте сгенерированные файлы вручную (`*.g.dart`, `*.chopper.dart`, `*.swagger.dart`). Для рукописных DTO используйте `@JsonSerializable` с `part '<name>.g.dart';`.
+- **Сеть — один dio-клиент за слоем портов и адаптеров** в `modules/base/core` (половина `api/`). Фичи и репозитории зависят от интерфейсов `<Feature>ApiPort` и наших DTO (`modules/base/core/lib/api/ports/dto/`); сгенерированный `swagger_parser`-клиент живёт только в `modules/base/core/lib/api/adapters/` и выше не поднимается. Репозитории переводят DTO в доменные сущности и возвращают `Result<Failure, T>`. Chopper в проекте нет. Никогда не редактируйте сгенерированные файлы вручную. Для рукописных DTO используйте `@JsonSerializable` с `part '<name>.g.dart';`.
 
-- **Хранилище** используется через обёртки в `lib/service/` вокруг `flutter_secure_storage` и `shared_preferences`. Не вызывайте `SharedPreferences.getInstance()` напрямую из фич.
+- **Хранилище** используется через обёртки в `modules/app_services` (`PreferenceStorage`, `AuthRepository`, имена ключей в `StorageKeys`) вокруг `flutter_secure_storage` и `shared_preferences`. Имена ключей — формат данных на устройствах с выпущенными сборками: перед переименованием прочитайте `doc/storage.md`. Не вызывайте `SharedPreferences.getInstance()` напрямую из фич.
 
-- **Предпочитайте импорты `package:`** (`package:acits_flutter/...`) относительным импортам. В каждой папке экрана есть barrel-файл `<feature>.dart`; общий barrel `export.dart` реэкспортирует общие части.
+- **Предпочитайте импорты `package:`** (`package:<модуль>/...`) относительным импортам. У каждого модуля один barrel-файл `<модуль>.dart`, другие пакеты импортируют только его; `src/` чужого пакета не трогаем.
 
 - **Doc-комментарии пишутся на русском**, чтобы соответствовать существующей кодовой базе.
 
 ### Структура проекта
 
 ```text
-lib/
-├── di/            # контейнер get_it + injectable (di_container.config.dart
-│                  #   генерируется тоже здесь — injectable жёстко кладёт его
-│                  #   рядом со своим @InjectableInit-источником, вынести
-│                  #   в lib/gen/ нельзя)
-├── domain/        # доменные модели на чистом Dart
-├── gen/           # ВЕСЬ остальной сгенерированный код (не редактировать) —
-│                  #   Chopper/OpenAPI-клиент (gen/api/), LocaleKeys (gen/l10n/),
-│                  #   аксессоры flutter_gen для ассетов/шрифтов
-├── navigation/    # конфигурация go_router (app_router.dart, AppRoutes)
-├── res/           # дизайн-токены (цвета, стили, иконки, конфиг l10n)
-├── service/       # injectable-сервисы, сгруппированные по назначению
-├── ui/
-│   ├── screen/<feature>/   # bloc-или-cubit / view / model для каждого экрана
-│   └── widget/             # общие виджеты приложения
-├── util/          # хелперы, DataState, bloc_ext
-└── export.dart    # общий barrel проекта
+acits_flutter/
+├── lib/                  # корневое приложение: точка входа, стартовый пайплайн AppTask, сборка DI
+│   └── di/               #   контейнер get_it + injectable
+├── test/dev/             # точка входа dev-флейвора и отладочные инструменты (вне lib/)
+└── modules/
+    ├── base/             # базовые пакеты, по папке на каждый:
+    │   ├── util/         #   Result/Failure, DataState, AppTask, логирование, порты платформы
+    │   ├── network/      #   dio-клиент и интерцепторы
+    │   ├── core/         #   domain/ (общие сущности, интерфейсы репозиториев)
+    │   │                 #   + api/ (порты и наши DTO, адаптер swagger_parser)
+    │   ├── navigation/   #   константы маршрутов
+    │   ├── localization/ #   сгенерированный LocaleKeys
+    │   ├── observability/#   отчёты об ошибках, аналитика, очистка данных
+    │   └── di/           #   экземпляр getIt
+    ├── ui_kit/           # токены Material 3, брейкпоинты, AdaptiveScaffold, компоненты
+    ├── animals/ · …      # пакеты фич: data / domain / presentation
+    ├── app_services/     # сервисы, связывающие фичи: сессия, хранилище, DI-регистры
+    └── shell/            # экраны, собирающие фичи, дерево роутера
 ```
 
 ---
@@ -255,10 +256,10 @@ lib/
 
 Перед открытием pull request убедитесь, что выполнен каждый пункт:
 
-- [ ] Код отформатирован: `fvm dart format -l 100 lib test`.
+- [ ] Код отформатирован: `fvm dart format -l 120 lib test`.
 - [ ] Статический анализ чист: `fvm flutter analyze`.
 - [ ] Все тесты проходят: `fvm flutter test`.
-- [ ] Сгенерированный код перегенерирован, если менялись аннотации `@injectable` / `@JsonSerializable` / Chopper: `fvm dart run build_runner build --delete-conflicting-outputs`.
+- [ ] Сгенерированный код перегенерирован, если менялись аннотации `@injectable` / `@JsonSerializable`: `fvm dart run build_runner build --delete-conflicting-outputs`; если менялась спецификация OpenAPI — `melos genapi`.
 - [ ] Новые ключи локализации добавлены в **оба** файла `en.json` и `ru.json`, а `LocaleKeys` перегенерирован.
 - [ ] В UI не осталось хардкода пользовательских строк.
 - [ ] Коммиты соответствуют Conventional Commits.

@@ -1,5 +1,7 @@
 [English](../../CONTRIBUTING.md) · **简体中文** · [हिन्दी](../hi/CONTRIBUTING.md) · [Español](../es/CONTRIBUTING.md) · [Français](../fr/CONTRIBUTING.md) · [العربية](../ar/CONTRIBUTING.md) · [Русский](../ru/CONTRIBUTING.md)
 
+> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
+
 # 为 acits_flutter 做贡献
 
 感谢你对 **acits_flutter** 项目的贡献兴趣——这是 [acits.ru](https://acits.ru) 的 Flutter 移动客户端，一款用于动物收容所内动物追踪的自由开源软件。
@@ -160,10 +162,10 @@ docs: update contributing guide for FVM 3.50
 
 ## 编码规范
 
-- **每行长度限制为 100**（而非 Dart 默认的 80）。格式化所有改动：
+- **每行长度限制为 120**（而非 Dart 默认的 80）。格式化所有改动：
 
   ```bash
-  fvm dart format -l 100 lib test
+  fvm dart format -l 120 lib test
   ```
 
 - **状态管理使用 `flutter_bloc` 的 Cubit**，配合密封类 `DataState<T>`（`lib/util/data_state.dart`），并通过 `DataStateBuilder` 渲染。Cubit 通过 `safeEmit`（`lib/util/bloc_ext.dart`）发出状态，以避免在 close 之后继续 emit。表单输入使用 `formz`；模型使用 `equatable`。
@@ -254,7 +256,7 @@ UI 中 **不允许存在硬编码的用户可见字符串**。
 
 在发起 Pull Request 之前，请确认以下每一项：
 
-- [ ] 代码已格式化：`fvm dart format -l 100 lib test`。
+- [ ] 代码已格式化：`fvm dart format -l 120 lib test`。
 - [ ] 静态分析无问题：`fvm flutter analyze`。
 - [ ] 所有测试通过：`fvm flutter test`。
 - [ ] 如果修改了任何 `@injectable` / `@JsonSerializable` / Chopper 注解，已重新生成代码：`fvm dart run build_runner build --delete-conflicting-outputs`。

@@ -1,5 +1,7 @@
 [English](../../CONTRIBUTING.md) · [中文](../zh/CONTRIBUTING.md) · [हिन्दी](../hi/CONTRIBUTING.md) · [Español](../es/CONTRIBUTING.md) · [Français](../fr/CONTRIBUTING.md) · **العربية** · [Русский](../ru/CONTRIBUTING.md)
 
+> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
+
 # المساهمة في acits_flutter
 
 شكرًا لاهتمامك بالمساهمة في **acits_flutter** — عميل موبايل بتقنية Flutter لموقع [acits.ru](https://acits.ru)، برنامج مجاني ومفتوح المصدر لتتبع الحيوانات داخل ملجأ الحيوانات.
@@ -160,10 +162,10 @@ docs: update contributing guide for FVM 3.50
 
 ## معايير كتابة الكود
 
-- **طول السطر هو 100** (وليس الافتراضي في Dart وهو 80). نسّق كل تغيير:
+- **طول السطر هو 120** (وليس الافتراضي في Dart وهو 80). نسّق كل تغيير:
 
   ```bash
-  fvm dart format -l 100 lib test
+  fvm dart format -l 120 lib test
   ```
 
 - **إدارة الحالة تستخدم Cubits من `flutter_bloc`** بالإضافة إلى `DataState<T>` مغلقة (sealed) (`lib/util/data_state.dart`) يتم عرضها عبر `DataStateBuilder`. تُصدر الـ Cubits عبر `safeEmit` (`lib/util/bloc_ext.dart`) لتجنّب الإصدار بعد الإغلاق. مدخلات النماذج تستخدم `formz`؛ النماذج تستخدم `equatable`.
@@ -254,7 +256,7 @@ lib/
 
 قبل فتح طلب سحب (pull request)، تأكد من كل بند أدناه:
 
-- [ ] الكود منسَّق: `fvm dart format -l 100 lib test`.
+- [ ] الكود منسَّق: `fvm dart format -l 120 lib test`.
 - [ ] التحليل الساكن (static analysis) نظيف: `fvm flutter analyze`.
 - [ ] جميع الاختبارات ناجحة: `fvm flutter test`.
 - [ ] تمت إعادة توليد الكود المولَّد إذا تغيّر أي تعليق توضيحي من نوع `@injectable` / `@JsonSerializable` / Chopper: `fvm dart run build_runner build --delete-conflicting-outputs`.
