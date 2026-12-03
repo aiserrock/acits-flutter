@@ -1,7 +1,5 @@
 [English](../../CONTRIBUTING.md) · **简体中文** · [हिन्दी](../hi/CONTRIBUTING.md) · [Español](../es/CONTRIBUTING.md) · [Français](../fr/CONTRIBUTING.md) · [العربية](../ar/CONTRIBUTING.md) · [Русский](../ru/CONTRIBUTING.md)
 
-> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
-
 # 为 acits_flutter 做贡献
 
 感谢你对 **acits_flutter** 项目的贡献兴趣——这是 [acits.ru](https://acits.ru) 的 Flutter 移动客户端，一款用于动物收容所内动物追踪的自由开源软件。
@@ -89,10 +87,11 @@ fvm dart <command>
 
    > 如果你需要在本地配置签名，`android/keystore/` 下的 `key.properties.example` 遵循相同的模式。
 
-5. **生成代码。** 本项目使用代码生成来处理 DI（injectable）、JSON 序列化和 Chopper：
+5. **生成代码。** 两个相互独立的步骤：`build_runner` 处理 DI（injectable）、资源和 JSON；`melos genapi` 单独生成 API 客户端（仅在 `doc/api/openapi.json` 变更时需要，生成的客户端已提交到仓库）：
 
    ```bash
    fvm dart run build_runner build --delete-conflicting-outputs
+   melos genapi
    ```
 
 6. **运行应用。** 项目有两个 flavour，各自拥有独立的入口文件：
@@ -168,38 +167,42 @@ docs: update contributing guide for FVM 3.50
   fvm dart format -l 120 lib test
   ```
 
-- **状态管理使用 `flutter_bloc` 的 Cubit**，配合密封类 `DataState<T>`（`lib/util/data_state.dart`），并通过 `DataStateBuilder` 渲染。Cubit 通过 `safeEmit`（`lib/util/bloc_ext.dart`）发出状态，以避免在 close 之后继续 emit。表单输入使用 `formz`；模型使用 `equatable`。
+- **状态管理使用 `flutter_bloc`**，配合 `util` 包中共享的密封类型 `DataState<T>`，并通过 `DataStateBuilder` 渲染。Cubit 通过 `safeEmit`（`util` 中的扩展）发出状态，避免在关闭后继续 emit。表单输入使用 `formz`；模型使用 `equatable`。项目不使用 `freezed`。
 
 - **事件和状态均为密封类（sealed classes）。** 在需要完整 BLoC 的场景中，将其事件和状态定义为附属于该 bloc 文件的密封类。对于简单的请求/响应类页面，优先使用配合 `DataState<T>` 的 Cubit。
 
-- **导航使用 `go_router`**（`lib/navigation/app_router.dart`）。路由以常量形式声明在 `AppRoutes` 中；复杂对象通过 `extra` 传递，并通过 `AppExtraCodec` 编解码。不要使用命令式的 `Navigator` 调用或具名路由。
+- **导航使用 `go_router`**，每个功能声明自己的 `RouterService` 接口：功能包从不导入 go_router 或应用的路由；由 `shell` 实现该契约并注入。路由通过**路径和查询参数**携带标识，而不是 `extra`：页面在刷新或打开粘贴的链接后必须能够重建。不要使用命令式的 `Navigator` 调用或命名路由。
 
-- **依赖注入使用 `get_it` + `injectable` 3。** `initDi()` 在 `main` 中于 `runApp` 之前被调用。修改任何 `@injectable` 注解后需重新运行 `build_runner`。**不要在 DI 中注册 Cubit/BLoC**——应在页面 Widget 中通过 `BlocProvider` 提供它们，并在构造函数中从 `getIt` 获取其依赖。
+- **依赖注入使用 `get_it` + `injectable` 3。** `initDi()` 在 `AppTask` 启动流程中、`runApp` 之前执行。修改任何 `@injectable` 注解后需重新运行 `build_runner`。**不要在 DI 中注册 Cubit/BLoC**——应在页面 Widget 中通过 `BlocProvider` 提供它们，并通过构造函数传入其依赖。`getIt` 只在组装页面的地方读取（`modules/shell` 中的路由 builder），绝不在 Cubit 或 Widget 内部读取。
 
-- **网络请求使用 Chopper + Dio**，代码由 `doc/api/` 下的 OpenAPI 规范生成至 `lib/api/`。切勿手动编辑生成文件（`*.g.dart`、`*.chopper.dart`、`*.swagger.dart`）。手写 DTO 时使用 `@JsonSerializable` 并配合 `part '<name>.g.dart';`。
+- **网络层使用单一 dio 客户端，位于端口与适配器层之后**，在 `modules/base/core`（其 `api/` 部分）中。功能包和仓库依赖 `<Feature>ApiPort` 接口以及我们自己的 DTO（`modules/base/core/lib/api/ports/dto/`）；`swagger_parser` 生成的客户端只存在于 `modules/base/core/lib/api/adapters/`，绝不向上层泄漏。仓库将 DTO 转换为领域实体并返回 `Result<Failure, T>`。项目中没有 Chopper。切勿手动编辑生成文件。手写 DTO 时使用 `@JsonSerializable` 并配合 `part '<name>.g.dart';`。
 
-- **存储** 统一通过 `lib/service/` 中对 `flutter_secure_storage` 和 `shared_preferences` 的封装进行。不要在功能代码中直接调用 `SharedPreferences.getInstance()`。
+- **存储** 统一通过 `modules/app_services` 中对 `flutter_secure_storage` 和 `shared_preferences` 的封装进行（`PreferenceStorage`、`AuthRepository`，键名定义在 `StorageKeys` 中）。键名就是已发布版本在设备上的数据格式：重命名之前请先阅读 `doc/storage.md`。不要在功能代码中直接调用 `SharedPreferences.getInstance()`。
 
-- **优先使用 `package:` 形式的导入**（`package:acits_flutter/...`），而非相对路径导入。每个页面文件夹都提供一个 `<feature>.dart` barrel 文件；项目级的 `export.dart` barrel 统一重导出公共部分。
+- **优先使用 `package:` 形式的导入**（`package:<模块>/...`），而非相对路径导入。每个模块只暴露一个 barrel 文件 `<模块>.dart`，其他包只导入它；不得访问其他包的 `src/`。
 
 - **文档注释使用俄语撰写**，以匹配现有代码库风格。
 
 ### 项目结构
 
 ```text
-lib/
-├── api/           # Chopper/OpenAPI 生成的 HTTP 层（请勿编辑）
-├── di/            # get_it + injectable 容器
-├── domain/        # 纯 Dart 领域模型
-├── generated/     # 生成的 LocaleKeys（请勿编辑）
-├── navigation/    # go_router 配置（app_router.dart、AppRoutes）
-├── res/           # 设计令牌（颜色、样式、图标）
-├── service/       # 按职责分组的可注入服务
-├── ui/
-│   ├── screen/<feature>/   # 每个页面的 bloc-or-cubit / view / model
-│   └── widget/             # 全应用共享的 widget
-├── util/          # 辅助函数、DataState、bloc_ext
-└── export.dart    # 项目级 barrel 文件
+acits_flutter/
+├── lib/                  # 根应用：入口、AppTask 启动流程、DI 组装
+│   └── di/               # get_it + injectable 容器
+├── test/dev/             # dev 风味的入口和调试工具（位于 lib/ 之外）
+└── modules/
+    ├── base/             # 基础包，每个包一个目录：
+    │   ├── util/         # Result/Failure、DataState、AppTask、日志
+    │   ├── network/      # dio 客户端与拦截器
+    │   ├── core/         # domain/（共享实体、仓库接口）+ api/（端口、我们自己的 DTO、swagger_parser 适配器）
+    │   ├── navigation/   # 路由常量
+    │   ├── localization/ # 生成的 LocaleKeys（请勿编辑）
+    │   ├── observability/# 错误上报、分析、数据脱敏
+    │   └── di/           # getIt 实例
+    ├── ui_kit/           # Material 3 设计令牌、断点、AdaptiveScaffold、组件
+    ├── animals/ · …      # 功能包：data / domain / presentation
+    ├── app_services/     # 连接各功能的服务：会话、存储、DI 注册
+    └── shell/            # 组合各功能的页面、路由树
 ```
 
 ---
@@ -259,7 +262,7 @@ UI 中 **不允许存在硬编码的用户可见字符串**。
 - [ ] 代码已格式化：`fvm dart format -l 120 lib test`。
 - [ ] 静态分析无问题：`fvm flutter analyze`。
 - [ ] 所有测试通过：`fvm flutter test`。
-- [ ] 如果修改了任何 `@injectable` / `@JsonSerializable` / Chopper 注解，已重新生成代码：`fvm dart run build_runner build --delete-conflicting-outputs`。
+- [ ] 如果修改了任何 `@injectable` / `@JsonSerializable` 注解，已重新生成代码：`fvm dart run build_runner build --delete-conflicting-outputs`；如果 OpenAPI 规范有变更，已运行 `melos genapi`。
 - [ ] 新增的本地化键已同时添加到 `en.json` 和 `ru.json`，且 `LocaleKeys` 已重新生成。
 - [ ] UI 中不再存在任何硬编码的用户可见字符串。
 - [ ] 提交信息遵循 Conventional Commits 规范。
