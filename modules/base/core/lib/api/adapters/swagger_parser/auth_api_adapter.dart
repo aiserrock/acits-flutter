@@ -56,10 +56,19 @@ class AuthApiAdapter implements AuthApiPort {
   }
 
   @override
-  Future<TokenRefreshDto> refresh(String? refresh, String? access) async {
-    final result = await _authedTokenClient.tokenRefreshCreate(
-      body: TokenRefresh(access: access ?? '', refresh: refresh ?? ''),
-    );
+  Future<TokenRefreshDto?> refresh(String? refresh, String? access) async {
+    final TokenRefresh result;
+    try {
+      result = await _authedTokenClient.tokenRefreshCreate(
+        body: TokenRefresh(access: access ?? '', refresh: refresh ?? ''),
+      );
+    } on DioException catch (e) {
+      // 400/401/403 — the server looked at the refresh token and refused it.
+      // Network errors, timeouts and 5xx never reached that decision: rethrow.
+      final status = e.response?.statusCode;
+      if (status == 400 || status == 401 || status == 403) return null;
+      rethrow;
+    }
     // SimpleJWT without ROTATE_REFRESH_TOKENS returns refresh=null (or '') —
     // surface it as null so AuthService keeps the previously used refresh token.
     final newRefresh = result.refresh;

@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:core/data.dart';
 import 'package:auth/auth.dart' show AuthSessionApi, AdminRegistrationInput, WorkerRegistrationInput, WorkerRole;
 import 'package:collection/collection.dart';
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:injectable/injectable.dart';
 
@@ -69,28 +68,25 @@ class AuthService extends ChangeNotifier implements AuthSessionApi {
 
   /// Обновляет пару токенов и возвращает новый access. `null` — сервер отверг
   /// refresh-токен; сетевой сбой пробрасывается (контракт `TokenRefresher`).
+  /// Что из двух случилось, решает [AuthApiPort.refresh]: транспортных
+  /// исключений сервис не разбирает.
   Future<String?> refreshToken({String? refresh}) async {
     final usedRefresh = refresh ?? _refresh;
-    try {
-      final result = await _authApi.refresh(usedRefresh, _access);
-      _access = result.access;
-      // Бэкенд (SimpleJWT без ROTATE_REFRESH_TOKENS) на refresh возвращает
-      // refresh=null — старый токен остаётся валидным. Пишем новый только если
-      // сервер его прислал, иначе сохраняем использованный. Иначе `?? _refresh`
-      // на холодном старте (где _refresh ещё не подтянут из хранилища) затирал
-      // refreshKey в secure storage → автовход работал ровно один раз.
-      final newRefresh = result.refresh ?? usedRefresh;
-      if (newRefresh != null && newRefresh != _refresh) _refresh = newRefresh;
-      Log.info('Token refreshed');
-      return result.access;
-    } on DioException catch (e) {
-      final status = e.response?.statusCode;
-      Log.warning('Token refresh failed (status=$status)');
-      // 400/401/403 — сервер отверг refresh-токен. Сеть, таймаут и 5xx пробрасываем:
-      // сессия жива, разлогинивать пользователя нельзя.
-      if (status == 400 || status == 401 || status == 403) return null;
-      rethrow;
+    final result = await _authApi.refresh(usedRefresh, _access);
+    if (result == null) {
+      Log.warning('Token refresh rejected by the server');
+      return null;
     }
+    _access = result.access;
+    // Бэкенд (SimpleJWT без ROTATE_REFRESH_TOKENS) на refresh возвращает
+    // refresh=null — старый токен остаётся валидным. Пишем новый только если
+    // сервер его прислал, иначе сохраняем использованный. Иначе `?? _refresh`
+    // на холодном старте (где _refresh ещё не подтянут из хранилища) затирал
+    // refreshKey в secure storage → автовход работал ровно один раз.
+    final newRefresh = result.refresh ?? usedRefresh;
+    if (newRefresh != null && newRefresh != _refresh) _refresh = newRefresh;
+    Log.info('Token refreshed');
+    return result.access;
   }
 
   @override
