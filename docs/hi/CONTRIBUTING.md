@@ -68,6 +68,12 @@ fvm dart <command>
    git remote add upstream git@github.com:aiserrock/acits-flutter.git
    ```
 
+   > **चरण 3 और 4 एक ही कमांड में।** `tool/bootstrap.sh` पिन किया हुआ SDK इंस्टॉल करता है, जो कॉन्फ़िगरेशन टेम्पलेट नहीं हैं उन्हें कॉपी करता है और डिपेंडेंसीज़ फ़ेच करता है। इसे दोबारा चलाना सुरक्षित है: मौजूदा कॉन्फ़िगरेशन फ़ाइलें वैसी ही रहती हैं।
+   >
+   > ```bash
+   > tool/bootstrap.sh            # --hooks: pre-commit format check
+   > ```
+
 3. **डिपेंडेंसीज़ फ़ेच करें:**
 
    ```bash

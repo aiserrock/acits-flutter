@@ -59,7 +59,7 @@ The generated HTTP client lives **only** inside `core/lib/api/adapters/`, behind
 ```bash
 git clone https://github.com/aiserrock/acits-flutter.git
 cd acits-flutter
-fvm install && fvm flutter pub get      # resolves the whole workspace
+tool/bootstrap.sh                       # pinned SDK, Firebase config templates, pub get
 fvm dart run build_runner build --delete-conflicting-outputs   # app DI / json / assets
 melos genapi                            # API client (swagger_parser, isolated in modules/base/core)
 fvm flutter run -t test/dev/main.dart --flavor dev

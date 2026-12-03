@@ -68,6 +68,12 @@ fvm dart <command>
    git remote add upstream git@github.com:aiserrock/acits-flutter.git
    ```
 
+   > **الخطوتان 3 و4 بأمر واحد.** ينصّب `tool/bootstrap.sh` نسخة SDK المثبّتة، وينسخ قوالب الإعداد الناقصة، ويجلب التبعيات. يمكن تشغيله مجددًا: ملفات الإعداد الموجودة تبقى كما هي.
+   >
+   > ```bash
+   > tool/bootstrap.sh            # --hooks: pre-commit format check
+   > ```
+
 3. **اجلب التبعيات (dependencies):**
 
    ```bash

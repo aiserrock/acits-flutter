@@ -68,6 +68,12 @@ Une chaîne d'outils Android et/ou iOS fonctionnelle (Android Studio / Xcode) es
    git remote add upstream git@github.com:aiserrock/acits-flutter.git
    ```
 
+   > **Les étapes 3 et 4 en une seule commande.** `tool/bootstrap.sh` installe le SDK épinglé, copie les modèles de configuration manquants et récupère les dépendances. Le script peut être relancé : les fichiers de configuration existants ne sont pas modifiés.
+   >
+   > ```bash
+   > tool/bootstrap.sh            # --hooks: pre-commit format check
+   > ```
+
 3. **Récupérez les dépendances :**
 
    ```bash
