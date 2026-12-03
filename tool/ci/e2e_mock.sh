@@ -18,11 +18,17 @@ mkdir -p "$log_dir"
 
 npx --yes @mockoon/cli@9.10.0 start --data mockoon/mockoon.json --port "$port" > "$log_dir/mockoon.log" 2>&1 &
 mock_pid=$!
-stop_mock() {
+finish() {
+  # The device log of the run, for a failed scenario that the report does not
+  # explain. `timeout` keeps a dead emulator from hanging the script (GNU
+  # coreutils: present on CI runners, usually absent on macOS).
+  if command -v timeout > /dev/null 2>&1 && command -v adb > /dev/null 2>&1; then
+    timeout 30 adb logcat -d -t 4000 > "$log_dir/logcat.txt" 2> /dev/null || true
+  fi
   pkill -P "$mock_pid" 2> /dev/null || true
   kill "$mock_pid" 2> /dev/null || true
 }
-trap stop_mock EXIT
+trap finish EXIT
 
 ready=false
 for _ in $(seq 1 60); do
