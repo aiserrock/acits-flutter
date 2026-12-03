@@ -16,10 +16,6 @@ class AppVersionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = AppVersion.label;
     if (label.isEmpty) return const SizedBox.shrink();
-    return Text(
-      label,
-      textAlign: TextAlign.center,
-      style: style ?? TextStyle(fontSize: 12.0, color: context.appColors.textSecondary),
-    );
+    return Text(label, textAlign: TextAlign.center, style: style ?? context.appTextStyles.caption);
   }
 }

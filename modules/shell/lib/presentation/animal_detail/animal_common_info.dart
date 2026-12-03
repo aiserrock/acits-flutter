@@ -23,10 +23,7 @@ List<Widget> _buildCommonInfoContent(BuildContext context, Animal animal, Animal
   return [
     Padding(
       padding: const EdgeInsets.only(top: 24.0, left: 16.0, bottom: 8.0),
-      child: Text(
-        LocaleKeys.animalCommonInfo.tr(),
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22.0),
-      ),
+      child: Text(LocaleKeys.animalCommonInfo.tr(), style: context.appTextStyles.sectionTitle),
     ),
     AnimalContentCard([
       CardData(

@@ -80,10 +80,7 @@ class _PickShelterViewState extends State<_PickShelterView> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         shadowColor: Colors.transparent,
         leading: widget.appLogoLeading,
-        title: Text(
-          LocaleKeys.shelterSelectShelter.tr(),
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        ),
+        title: Text(LocaleKeys.shelterSelectShelter.tr()),
         centerTitle: true,
       ),
       body: ContentWidth(

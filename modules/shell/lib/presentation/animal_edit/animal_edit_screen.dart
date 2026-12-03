@@ -122,10 +122,7 @@ class _AnimalEditViewState extends State<_AnimalEditView> {
               onPressed: () => Navigator.of(context).pop(),
               icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
             ),
-            title: Text(
-              cubit.isEdit ? LocaleKeys.animalEdit.tr() : LocaleKeys.animalAdd.tr(),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
+            title: Text(cubit.isEdit ? LocaleKeys.animalEdit.tr() : LocaleKeys.animalAdd.tr()),
             centerTitle: true,
           ),
           floatingActionButton: showFab

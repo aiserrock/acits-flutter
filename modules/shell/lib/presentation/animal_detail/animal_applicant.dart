@@ -9,10 +9,7 @@ List<Widget> _buildApplicantContent(BuildContext context, Animal animal) {
   return <Widget>[
     Padding(
       padding: const EdgeInsets.only(top: 24.0, left: 16.0, bottom: 8.0),
-      child: Text(
-        LocaleKeys.animalApplicant.tr(),
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22.0),
-      ),
+      child: Text(LocaleKeys.animalApplicant.tr(), style: context.appTextStyles.sectionTitle),
     ),
     AnimalContentCard([
       CardData(firstCaption: LocaleKeys.animalCuratorName.tr(), firstValue: applicant?.fullName),
@@ -20,7 +17,7 @@ List<Widget> _buildApplicantContent(BuildContext context, Animal animal) {
       CardData(firstCaption: LocaleKeys.animalCuratorEmail.tr(), firstValue: applicant?.email),
       CardData(firstCaption: LocaleKeys.animalSocialLink.tr(), firstValue: null),
       CardData(firstCaption: LocaleKeys.animalTransferAct.tr(), firstValue: null),
-    ], valueStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16.0)),
+    ], valueStyle: context.appTextStyles.value),
     const SizedBox(height: 64.0),
   ];
 }

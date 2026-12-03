@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart' show AppColorsX;
 
 class SubtitleWidget extends StatelessWidget {
   const SubtitleWidget({required this.title, this.actions, super.key});
@@ -12,7 +13,7 @@ class SubtitleWidget extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8.0, left: 16.0, bottom: 8.0),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 22.0))),
+          Expanded(child: Text(title, style: context.appTextStyles.sectionTitle)),
           if (actions != null && actions!.isNotEmpty) const SizedBox(width: 16.0),
           ...?actions,
         ],

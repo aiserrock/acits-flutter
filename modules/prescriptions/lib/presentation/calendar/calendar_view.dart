@@ -35,7 +35,7 @@ class CalendarView extends StatelessWidget {
               onPressed: onMenuPressed,
               icon: Icon(Icons.menu, color: scheme.primary),
             ),
-            title: Text(LocaleKeys.commonCalendar.tr(), style: TextStyle(color: scheme.onSurface)),
+            title: Text(LocaleKeys.commonCalendar.tr()),
             centerTitle: true,
             actions: [
               IconButton(

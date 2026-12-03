@@ -78,10 +78,7 @@ class _ApplicantEditViewState extends State<_ApplicantEditView> {
               onPressed: () => Navigator.of(context).pop(),
               icon: Icon(Icons.arrow_back_ios, color: Theme.of(context).colorScheme.primary),
             ),
-            title: Text(
-              cubit.isEdit ? LocaleKeys.applicantEdit.tr() : LocaleKeys.applicantAdd.tr(),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
+            title: Text(cubit.isEdit ? LocaleKeys.applicantEdit.tr() : LocaleKeys.applicantAdd.tr()),
             centerTitle: true,
           ),
           floatingActionButton: state.isContent

@@ -96,10 +96,7 @@ class _PrescriptionCardWidgetState extends State<PrescriptionCardWidget> {
         const Divider(height: 24.0),
         Text(LocaleKeys.animalComments.tr(), style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 4.0),
-        Text(
-          widget.itemData?.prescription.description ?? '',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16.0),
-        ),
+        Text(widget.itemData?.prescription.description ?? '', style: context.appTextStyles.value),
       ],
     );
   }

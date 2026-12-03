@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:animals/animals.dart';
 import 'package:media/media.dart' show DocKind;
-import 'package:ui_kit/ui_kit.dart' show AppTheme, ContentWidth;
+import 'package:ui_kit/ui_kit.dart' show AppColorsX, AppTheme, ContentWidth;
 import 'package:personal/personal.dart'
     show AnimalNote, CommentFileOpener, CommentListWidget, CommentsRepository, PersonalRouterService;
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -271,17 +271,11 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        animal.name,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 24.0),
-                        maxLines: 3,
-                      ),
+                      Text(animal.name, style: context.appTextStyles.displayName, maxLines: 3),
                       const SizedBox(height: 8.0),
                       Text(
                         animal.id.toString(),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleLarge?.copyWith(color: context.appColors.textSecondary, fontSize: 16.0),
+                        style: context.appTextStyles.recordId.copyWith(color: context.appColors.textSecondary),
                       ),
                     ],
                   ),
@@ -376,9 +370,7 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
               ),
               child: Text(
                 animal.name,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontSize: 24.0, color: Theme.of(context).colorScheme.onPrimary),
+                style: context.appTextStyles.displayName.copyWith(color: Theme.of(context).colorScheme.onPrimary),
                 maxLines: 3,
               ),
             ),
@@ -391,9 +383,7 @@ class _AnimalDetailViewState extends State<_AnimalDetailView> {
               ),
               child: Text(
                 animal.id.toString(),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontSize: 16.0, color: Theme.of(context).colorScheme.onPrimary),
+                style: context.appTextStyles.recordId.copyWith(color: Theme.of(context).colorScheme.onPrimary),
               ),
             ),
           ],

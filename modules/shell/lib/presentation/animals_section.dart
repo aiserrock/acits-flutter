@@ -67,7 +67,10 @@ class AnimalsRootPage extends StatelessWidget {
           children: [
             Assets.icon.paw.svg(width: 48.0, height: 48.0, colorFilter: ColorFilter.mode(color, BlendMode.srcIn)),
             const SizedBox(height: 16.0),
-            Text(LocaleKeys.prescriptionPickAnimalMsg.tr(), style: TextStyle(color: color, fontSize: 16.0)),
+            Text(
+              LocaleKeys.prescriptionPickAnimalMsg.tr(),
+              style: context.appTextStyles.emptyState.copyWith(color: color),
+            ),
           ],
         ),
       ),

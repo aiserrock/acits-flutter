@@ -201,10 +201,7 @@ class _PrescriptionEditViewState extends State<_PrescriptionEditView> with Ticke
   }
 
   Widget _buildTitle(BuildContext context) {
-    return Text(
-      _cubit.isEdit ? LocaleKeys.prescriptionTitleEdit.tr() : LocaleKeys.prescriptionTitleAdd.tr(),
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-    );
+    return Text(_cubit.isEdit ? LocaleKeys.prescriptionTitleEdit.tr() : LocaleKeys.prescriptionTitleAdd.tr());
   }
 
   Widget _buildBody() {

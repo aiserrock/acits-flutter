@@ -188,4 +188,46 @@ class AppColors extends ThemeExtension<AppColors> {
 /// Эргономичный доступ к [AppColors]: `context.appColors.indicatorActive`.
 extension AppColorsX on BuildContext {
   AppColors get appColors => Theme.of(this).extension<AppColors>()!;
+
+  /// Семантические текстовые стили поверх темы, см. [AppTextStyles].
+  AppTextStyles get appTextStyles => AppTextStyles.of(this);
+}
+
+/// Текстовые стили, которых нет среди слотов [TextTheme]: экраны берут их
+/// отсюда вместо `copyWith(fontSize: …)` и `TextStyle(fontSize: …)` по месту.
+///
+/// Размеры — те, что стояли в экранах до появления токенов. Стили строятся в
+/// момент чтения от темы из контекста, а не хранятся в [ThemeData]: высоту
+/// строки и трекинг Material добавляет к слотам [TextTheme] только в работающем
+/// приложении (локализованная типографика), и стиль, собранный заранее,
+/// отличался бы от `Theme.of(context).textTheme.X.copyWith(...)`.
+final class AppTextStyles {
+  const AppTextStyles._(this._text, this._colors);
+
+  /// Стили для темы из [context].
+  factory AppTextStyles.of(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppTextStyles._(theme.textTheme, theme.extension<AppColors>()!);
+  }
+
+  final TextTheme _text;
+  final AppColors _colors;
+
+  /// Заголовок секции на карточке и в форме («Общая информация», «Куратор»).
+  TextStyle get sectionTitle => _text.titleLarge!.copyWith(fontSize: 22.0);
+
+  /// Значение поля в карточке: крупнее подписи, мельче основного текста.
+  TextStyle get value => _text.bodyLarge!.copyWith(fontSize: 16.0);
+
+  /// Сообщение пустого состояния и подсказка под иллюстрацией.
+  TextStyle get emptyState => TextStyle(fontSize: 16.0, color: _colors.textSecondary);
+
+  /// Имя на карточке животного и название приюта в боковом меню.
+  TextStyle get displayName => _text.bodyLarge!.copyWith(fontSize: 24.0);
+
+  /// Номер записи рядом с именем (id животного).
+  TextStyle get recordId => _text.titleLarge!.copyWith(fontSize: 16.0);
+
+  /// Мелкая служебная подпись (версия приложения).
+  TextStyle get caption => TextStyle(fontSize: 12.0, color: _colors.textSecondary);
 }
