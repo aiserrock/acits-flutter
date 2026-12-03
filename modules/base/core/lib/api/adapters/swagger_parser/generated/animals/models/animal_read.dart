@@ -97,8 +97,6 @@ class AnimalRead {
     this.url,
     this.name,
     this.images,
-
-    /// Species serializer.
     this.spec,
 
     /// * `IN_THE_SHELTER` - In the shelter
@@ -124,11 +122,7 @@ class AnimalRead {
     this.weight,
     this.hasDocuments,
     this.shelter,
-
-    /// Curator serializer.
     this.curator,
-
-    /// Applicant serializer.
     this.applicant,
     this.animalAttributes,
     this.deletedAt,
@@ -161,8 +155,7 @@ class AnimalRead {
   @JsonKey(includeIfNull: false)
   final List<AnimalImageRead>? images;
 
-  /// Species serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final Species? spec;
 
   /// * `IN_THE_SHELTER` - In the shelter
@@ -249,12 +242,10 @@ class AnimalRead {
   )
   final int? shelter;
 
-  /// Curator serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final Curator? curator;
 
-  /// Applicant serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final Applicant? applicant;
 
   @JsonKey(name: "animal_attributes", includeIfNull: false)

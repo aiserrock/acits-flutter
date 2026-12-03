@@ -99,6 +99,26 @@ void main() {
     expect(find.byType(RefreshIndicator), findsWidgets);
   });
 
+  testWidgets('a failed first load shows the error with a retry button, and retry loads the list', (tester) async {
+    _stubList(repo, const Err(NoInternet()));
+    final cubit = AnimalsCubit(repo, shelter);
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(_wrap(cubit));
+    await tester.pump();
+
+    expect(find.byType(ErrorStubWidget), findsOneWidget);
+    expect(find.byType(AnimalCardWidget), findsNothing);
+
+    _stubList(repo, Ok([_item(1)]));
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(ErrorStubWidget), findsNothing);
+    expect(find.byType(AnimalCardWidget), findsOneWidget);
+  });
+
   testWidgets('shows skeleton loader while loading', (tester) async {
     // list() «висит» (Completer без завершения) → состояние остаётся loading,
     // без pending-таймеров, которые ломают тест.

@@ -8,25 +8,21 @@ part of 'user_shelters_admin_serializers.dart';
 
 UserSheltersAdminSerializers _$UserSheltersAdminSerializersFromJson(
   Map<String, dynamic> json,
-) {
-  $checkKeys(json, disallowNullValues: const ['user']);
-  return UserSheltersAdminSerializers(
-    id: UserSheltersAdminSerializers._read_id(json['id']),
-    user: json['user'] == null
-        ? null
-        : UserSerializers.fromJson(json['user'] as Map<String, dynamic>),
-    userId: UserSheltersAdminSerializers._read_userId(json['user_id']),
-    role: UserSheltersAdminSerializers._read_role(json['role']),
-    isVerifiedByAdmin: json['is_verified_by_admin'] as bool?,
-    additionalProperties:
-        UserSheltersAdminSerializers._extras(json, 'additionalProperties') ==
-            null
-        ? const {}
-        : UserSheltersAdminSerializers._readExtras(
-            UserSheltersAdminSerializers._extras(json, 'additionalProperties'),
-          ),
-  );
-}
+) => UserSheltersAdminSerializers(
+  id: UserSheltersAdminSerializers._read_id(json['id']),
+  user: json['user'] == null
+      ? null
+      : UserSerializers.fromJson(json['user'] as Map<String, dynamic>),
+  userId: UserSheltersAdminSerializers._read_userId(json['user_id']),
+  role: UserSheltersAdminSerializers._read_role(json['role']),
+  isVerifiedByAdmin: json['is_verified_by_admin'] as bool?,
+  additionalProperties:
+      UserSheltersAdminSerializers._extras(json, 'additionalProperties') == null
+      ? const {}
+      : UserSheltersAdminSerializers._readExtras(
+          UserSheltersAdminSerializers._extras(json, 'additionalProperties'),
+        ),
+);
 
 Map<String, dynamic> _$UserSheltersAdminSerializersToJson(
   UserSheltersAdminSerializers instance,

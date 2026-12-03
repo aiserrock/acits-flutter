@@ -168,7 +168,10 @@ class _AnimalsViewState extends State<AnimalsView> {
             loader: (_) =>
                 _ScreenLoader(pullToRefresh: () => context.read<AnimalsCubit>().loadAnimalList(needResetOffset: true)),
             builder: (_, data) => _buildScreenContent(state, data),
-            errorBuilder: (_, _) => Column(),
+            // A failed first load used to leave the tab blank, with no way to retry.
+            errorBuilder: (_, _) => _LoadError(
+              onRetry: () => unawaited(context.read<AnimalsCubit>().loadAnimalList(needResetOffset: true)),
+            ),
           ),
         ),
       ],
@@ -295,6 +298,23 @@ class _AnimalsViewState extends State<AnimalsView> {
     if (!success) {
       messenger.showSnackBar(SnackBar(content: Text(LocaleKeys.errorDefaultMsg.tr())));
     }
+  }
+}
+
+/// Shown when the list could not be loaded: what happened and a retry button.
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 24.0),
+        child: ErrorStubWidget(onPressed: onRetry, image: Assets.icon.errorStub.svg(height: 120.0)),
+      ),
+    );
   }
 }
 

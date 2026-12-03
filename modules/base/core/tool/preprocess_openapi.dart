@@ -5,6 +5,7 @@
 //   2. relax overstated `required` response fields     (_relaxOverstatedNonNull)
 //   3. relax optional non-null fields                  (_relaxOptionalNonNull)
 //   4. let nullable enums accept null                  (_allowNullInNullableEnums)
+//      and nullable nested objects too                 (_nullableObjectRefsAsUnions)
 //   5. drop path parameters without a `{placeholder}`  (_dropUnusedPathParameters)
 //   6. rename schemas whose name has a space           (_renameSchemasWithSpaces)
 //   7. strip readOnly / writeOnly flags                (_stripReadWriteOnly)
@@ -60,6 +61,7 @@ void main() {
   final relaxedFields = _relaxOverstatedNonNull(spec);
   final relaxedOptional = _relaxOptionalNonNull(spec['components']);
   final nullableEnums = _allowNullInNullableEnums(spec);
+  final nullableObjects = _nullableObjectRefsAsUnions(spec);
   final droppedPathParams = _dropUnusedPathParameters(spec);
   final renamedSchemas = _renameSchemasWithSpaces(spec);
   final strippedAccessFlags = _stripReadWriteOnly(spec);
@@ -74,6 +76,7 @@ void main() {
     'relaxed $relaxedFields overstated non-null fields, '
     'relaxed $relaxedOptional optional non-null fields, '
     'made $nullableEnums enums accept null, '
+    'made $nullableObjects nested objects accept null, '
     'dropped $droppedPathParams path parameters without a placeholder, '
     'renamed $renamedSchemas schemas with spaces in the name, '
     'stripped $strippedAccessFlags readOnly/writeOnly flags).',
@@ -378,6 +381,58 @@ int _allowNullInNullableEnums(Map<String, dynamic> spec) {
 
   visit(spec['components']);
   return touched.length;
+}
+
+/// swagger_parser 2.x reads `allOf: [{$ref: X}], nullable: true` as "X, and X
+/// must itself accept null". For an object schema X that is never true, so the
+/// field got `disallowNullValue: true` and one animal without an applicant made
+/// the whole list fail to parse (an empty Animals tab). The enum pass above
+/// solves this by making the enum itself nullable; doing the same to an object
+/// schema would make every list of it a list of nullables.
+///
+/// The generator has a dedicated shape for "this value or null": an inline
+/// `anyOf` of the reference and a null-only member. Every nullable property
+/// that points at an object schema is rewritten to it. Returns the number of
+/// properties changed.
+int _nullableObjectRefsAsUnions(Map<String, dynamic> spec) {
+  final schemas = (spec['components'] as Map<String, dynamic>?)?['schemas'];
+  if (schemas is! Map<String, dynamic>) return 0;
+  const prefix = '#/components/schemas/';
+
+  var changed = 0;
+  void visit(Object? node) {
+    if (node is Map<String, dynamic>) {
+      final props = node['properties'];
+      if (props is Map<String, dynamic>) {
+        for (final prop in props.values) {
+          if (prop is! Map<String, dynamic> || prop['nullable'] != true) continue;
+          final allOf = prop['allOf'];
+          if (allOf is! List || allOf.length != 1) continue;
+          final member = allOf.single;
+          final ref = member is Map<String, dynamic> ? member[r'$ref'] : null;
+          if (ref is! String || !ref.startsWith(prefix)) continue;
+          final target = schemas[ref.substring(prefix.length)];
+          if (target is! Map<String, dynamic> || target['enum'] is List) continue;
+          prop
+            ..remove('allOf')
+            ..remove('nullable')
+            ..['anyOf'] = [
+              <String, dynamic>{r'$ref': ref},
+              <String, dynamic>{
+                'enum': [null],
+              },
+            ];
+          changed++;
+        }
+      }
+      node.values.forEach(visit);
+    } else if (node is List) {
+      node.forEach(visit);
+    }
+  }
+
+  visit(spec['components']);
+  return changed;
 }
 
 /// For every request body that offers `application/json`, remove sibling

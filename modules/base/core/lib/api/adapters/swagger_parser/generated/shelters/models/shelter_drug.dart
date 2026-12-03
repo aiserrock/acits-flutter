@@ -14,7 +14,6 @@ part 'shelter_drug.g.dart';
 )
 class ShelterDrug {
   const ShelterDrug({
-    /// Drug serializer.
     this.drug,
     this.drugResiduesCount,
     this.additionalProperties = const {},
@@ -23,8 +22,7 @@ class ShelterDrug {
   factory ShelterDrug.fromJson(Map<String, Object?> json) =>
       _$ShelterDrugFromJson(json);
 
-  /// Drug serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final Drug? drug;
 
   @JsonKey(

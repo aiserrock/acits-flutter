@@ -1,3 +1,9 @@
 export 'cubit/cubit.dart';
 export 'email_confirmation_screen.dart';
+export 'registration_buttons.dart';
+export 'registration_customer_form.dart';
+export 'registration_form_controllers.dart';
+export 'registration_org_form.dart';
+export 'registration_personal_data.dart';
+export 'registration_scope.dart';
 export 'registration_screen.dart';

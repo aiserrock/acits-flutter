@@ -162,7 +162,16 @@ class _MainViewState extends State<_MainView> {
               isSearching: state.searchRequest.isNotEmpty,
               pullToRefresh: context.read<MainCubit>().loadExecutions,
             ),
-            errorBuilder: (_, _) => Column(),
+            // A failed load used to leave the tab blank, with no way to retry.
+            errorBuilder: (_, _) => Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: 24.0),
+                child: ErrorStubWidget(
+                  onPressed: () => unawaited(context.read<MainCubit>().loadExecutions()),
+                  image: Assets.icon.errorStub.svg(height: 120.0),
+                ),
+              ),
+            ),
           ),
         ),
       ],
