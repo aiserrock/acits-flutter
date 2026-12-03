@@ -263,6 +263,12 @@ Pour ajouter une chaîne :
   tool/ci/e2e_mock.sh
   ```
 
+  Les mêmes scénarios sur un simulateur iOS, où le serveur mock est `localhost` :
+
+  ```bash
+  MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
+  ```
+
 Les nouvelles fonctionnalités doivent être accompagnées de tests. Les corrections de bugs devraient inclure un test de non-régression lorsque cela est pertinent.
 
 ---

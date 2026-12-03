@@ -3536,6 +3536,118 @@
       "streamingInterval": 0
     },
     {
+      "uuid": "c23d9a25-3544-d16d-8d86-536269845287",
+      "type": "http",
+      "documentation": "PDF-карточка животного (история за период)",
+      "method": "get",
+      "endpoint": "api/v1/animals/:id/history/pdf/",
+      "responses": [
+        {
+          "uuid": "d924364a-f196-1675-e57f-1a8f03fb941d",
+          "body": "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length 53 >>\nstream\nBT /F1 24 Tf 72 720 Td (ACITS mock animal card) Tj ET\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000344 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n414\n%%EOF\n",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "pdf",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/pdf"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "AND",
+          "disableTemplating": true,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "73ce9209-577e-1f4a-e0a6-2e749bcb2e2e",
+          "body": "{\n  \"detail\": \"Not found.\"\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "404 · не найдено",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "8bd8ab31-4f6d-408e-0bfc-1ad2e384dae8",
+          "body": "{\n  \"detail\": \"Given token not valid for any token type\",\n  \"code\": \"token_not_valid\",\n  \"messages\": [\n    {\n      \"token_class\": \"AccessToken\",\n      \"token_type\": \"access\",\n      \"message\": \"Token is invalid or expired\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "401 · битый токен",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "4de9af10-105d-b0ca-bf0c-955363618df9",
+          "body": "{\n  \"detail\": \"Missing or bad current-shelter.\"\n}",
+          "latency": 0,
+          "statusCode": 403,
+          "label": "403 · нет x-current-shelter",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "b9a31775-9c01-86ac-fb51-3a7ad7c2a879",
+          "body": "{\n  \"detail\": \"Внутренняя ошибка сервера.\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "500 · server error",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
       "uuid": "fe3b07bb-a7ef-f502-acee-51908832c34d",
       "type": "http",
       "documentation": "Усыновления животного (по x-current-shelter)",
@@ -11289,6 +11401,10 @@
     {
       "type": "route",
       "uuid": "6f4ee7b0-de9d-5974-2e9c-aa3e3152dea0"
+    },
+    {
+      "type": "route",
+      "uuid": "c23d9a25-3544-d16d-8d86-536269845287"
     },
     {
       "type": "route",

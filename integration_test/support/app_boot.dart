@@ -47,7 +47,12 @@ Future<void> bootApp(PatrolIntegrationTester $, {bool freshSession = false}) asy
     getIt<AuthService>().logout();
   }
 
-  await $.pumpWidgetAndSettle(const AppScaffold());
+  // Без ожидания «устаканивания»: splash крутит анимацию, пока решает маршрут
+  // (политика обновлений до 5 с, минимум показа 2 с, refresh по сети). На медленном
+  // эмуляторе это дольше settle-таймаута, и запуск падал, не дойдя до сценария.
+  // Каждый сценарий сам ждёт свой первый экран.
+  await $.pumpWidget(const AppScaffold());
+  await $.pump();
 }
 
 /// dev-инициализация один раз на процесс. Идемпотентна — переживает

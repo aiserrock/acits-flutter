@@ -305,6 +305,36 @@ stub("notes-delete", "delete", "/api/v1/animals/notes/:id/", None, "Удалит
 stub("animals-files", "get", "/api/v1/animals/:id/files/", [], "Файлы животного (stub)")
 stub("animals-history", "get", "/api/v1/animals/:id/history/", SH[DEFAULT_SID]["animals_list"], "История животного (stub)")
 
+# ---------- PDF-карточка животного ----------
+def minimal_pdf(text):
+    """Одностраничный PDF с корректной таблицей xref: его открывает системный
+    рендерер Android и iOS. Только ASCII — тело ответа хранится строкой."""
+    stream = f"BT /F1 24 Tf 72 720 Td ({text}) Tj ET"
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        "/Resources << /Font << /F1 5 0 R >> >> >>",
+        f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = "%PDF-1.4\n"
+    offsets = []
+    for number, obj in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n{obj}\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n"
+    out += "".join(f"{offset:010d} 00000 n \n" for offset in offsets)
+    out += f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+    return out
+
+_pdf = resp("animal-pdf-200", minimal_pdf("ACITS mock animal card"), 200, default=True, label="pdf")
+_pdf["headers"] = [{"key": "Content-Type", "value": "application/pdf"}]
+_pdf["disableTemplating"] = True
+routes.append(route("animal-pdf", "get", "/api/v1/animals/:id/history/pdf/", [_pdf] + errors_for("animal-pdf", "detail_get"),
+                    "PDF-карточка животного (история за период)"))
+
 # ---------- ВЛОЖЕННЫЕ ПОД ЖИВОТНЫМ (adoptions / overstays / releases / restore) ----------
 # ВАЖНО: под-пути /animals/:animal_pk/... регистрируем ДО голого /animals/:id/,
 # иначе Mockoon поймает animal_pk как :id и деталка перехватит запрос.

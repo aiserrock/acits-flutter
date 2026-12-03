@@ -17,6 +17,8 @@ on:
       - mockoon/**
       - tool/ci/e2e_mock.sh
       - .github/workflows/e2e.yml
+      - ios/RunnerUITests/**
+      - ios/Runner.xcodeproj/**
   workflow_dispatch:
 
 concurrency:

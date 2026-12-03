@@ -263,6 +263,12 @@ UI में **कोई हार्डकोडेड यूज़र-फे�
   tool/ci/e2e_mock.sh
   ```
 
+  वही परिदृश्य iOS सिम्युलेटर पर, जहाँ mock सर्वर `localhost` पर है:
+
+  ```bash
+  MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
+  ```
+
 नए फ़ीचर्स के साथ टेस्ट भी होने चाहिए। बग फ़िक्स में जहाँ व्यावहारिक हो, regression टेस्ट शामिल होना चाहिए।
 
 ---

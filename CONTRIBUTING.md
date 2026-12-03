@@ -319,7 +319,7 @@ To add a string:
   ```
 
 - **Coverage**: `fvm dart run melos run test:coverage` runs the same tests with line coverage across the app and every package, writes `coverage/lcov.info` and prints a per-package table. Generated code is excluded. CI publishes the table in the Test job summary and keeps the report as the `coverage` artifact; there is no threshold.
-- **Widget keys used by tests** are constants declared next to the screens (`AuthTestKeys` in `auth`), shared by widget tests and the Patrol flows. Do not type the same key string in a test.
+- **Widget keys used by tests** are constants declared next to the screens (`AuthTestKeys` in `auth`, `AnimalDetailTestKeys` in `shell`), shared by widget tests and the Patrol flows. Do not type the same key string in a test.
 
 - **End-to-end tests** use **Patrol** (`integration_test/`, configured in the `patrol:` block of `pubspec.yaml`):
 
@@ -331,6 +331,12 @@ To add a string:
 
   ```bash
   tool/ci/e2e_mock.sh
+  ```
+
+  The same scenarios on an iOS simulator, where the mock server is `localhost`:
+
+  ```bash
+  MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
   ```
 
 New features should ship with tests. Bug fixes should include a regression test where practical.

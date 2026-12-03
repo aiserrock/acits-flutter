@@ -263,6 +263,12 @@ UI 中 **不允许存在硬编码的用户可见字符串**。
   tool/ci/e2e_mock.sh
   ```
 
+  在 iOS 模拟器上运行同样的场景，此时 mock 服务器地址是 `localhost`：
+
+  ```bash
+  MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
+  ```
+
 新功能应附带测试。Bug 修复在条件允许的情况下应包含回归测试。
 
 ---

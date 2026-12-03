@@ -3,6 +3,7 @@
 library;
 
 export 'animal_detail/animal_detail_screen.dart';
+export 'animal_detail/animal_detail_test_keys.dart';
 export 'animal_edit/animal_edit_screen.dart';
 export 'common/sort/sort_chips_bar.dart';
 export 'common/sort/sort_preset.dart';

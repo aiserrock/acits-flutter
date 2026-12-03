@@ -7,12 +7,16 @@
 #   tool/ci/e2e_mock.sh --target integration_test/auth_login_test.dart
 #
 # Needs a booted emulator, Node.js (npx) and patrol_cli on PATH. Extra arguments
-# go to `patrol test`. The emulator reaches the host machine as 10.0.2.2.
+# go to `patrol test`. The Android emulator reaches the host machine as 10.0.2.2;
+# an iOS simulator shares the host's network, so there it is localhost:
+#
+#   MOCK_HOST=localhost tool/ci/e2e_mock.sh -d <simulator id>
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
 port="${MOCK_PORT:-3000}"
+host="${MOCK_HOST:-10.0.2.2}"
 log_dir=build/e2e
 mkdir -p "$log_dir"
 
@@ -46,7 +50,7 @@ fi
 
 args=(
   --flavor dev
-  --dart-define="ACITS_API_URL=http://10.0.2.2:$port"
+  --dart-define="ACITS_API_URL=http://$host:$port"
   --dart-define="ACITS_TEST_SHELTER=Приют «Добрые лапы»"
 )
 # Uses fvm when it is installed (local), plain flutter otherwise (CI).
@@ -54,4 +58,10 @@ if command -v fvm > /dev/null 2>&1 && [ -f .fvmrc ]; then
   args+=(--flutter-command "fvm flutter")
 fi
 
-patrol test "${args[@]}" "$@"
+# patrol exits with 0 when it ran no scenario at all (for example when another
+# run holds its ports), so the summary is checked as well as the exit code.
+patrol test "${args[@]}" "$@" 2>&1 | tee "$log_dir/patrol.log"
+if grep -q 'Total: 0$' "$log_dir/patrol.log"; then
+  echo "No scenario ran. Is another patrol run using this machine?" >&2
+  exit 1
+fi

@@ -16,6 +16,7 @@ import 'package:ui_kit/ui_kit.dart'
 import 'package:shell/navigation/app_router.dart';
 import 'package:shell/src/shell_exports.dart';
 import 'package:shell/presentation/animal_detail/animal_content_card.dart';
+import 'package:shell/presentation/animal_detail/animal_detail_test_keys.dart';
 import 'package:prescriptions/prescriptions.dart'
     show
         AnimalPrescriptionCard,

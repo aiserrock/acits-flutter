@@ -45,6 +45,7 @@ extension _AnimalDetailTabs on _AnimalDetailViewState {
       color = isActive ? _kBrandAccent : Colors.white;
     }
     return Padding(
+      key: AnimalDetailTestKeys.tabs[index],
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: icon.svg(height: 28.0, width: 28.0, colorFilter: ColorFilter.mode(color, BlendMode.srcIn)),
     );

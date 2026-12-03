@@ -96,6 +96,32 @@ class Flows {
     expect($(RefreshIndicator), findsWidgets, reason: 'Вкладка не построила загруженное состояние (loader/ошибка?)');
   }
 
+  /// Открыть карточку животного из списка: вход уже выполнен. Ждёт первую
+  /// вкладку карточки.
+  Future<void> openAnimalCard(String animalName) async {
+    await switchToAnimalsTab();
+    await waitTabLoaded();
+    await $(animalName).tap();
+    await $(LocaleKeys.animalCommonInfo.tr()).waitUntilVisible(timeout: _networkTimeout);
+  }
+
+  /// Переключить вкладку карточки животного. Вкладки — иконки без подписей,
+  /// поэтому адресуются ключами из `AnimalDetailTestKeys`.
+  Future<void> openAnimalCardTab(Key tab) async {
+    await $(tab).tap();
+  }
+
+  /// Нажать на строку формы по её иконке. Строки `FormEditCard` накрыты
+  /// прозрачным `InkWell`, поэтому сама иконка нажатий не принимает и обычный
+  /// `tap()` её «не видит»: жмём в её центр, нажатие получает строка.
+  Future<void> tapFormRow(IconData icon) async {
+    final finder = find.byIcon(icon);
+    await $(finder).waitUntilExists(timeout: _networkTimeout);
+    await $.tester.ensureVisible(finder.last);
+    await $.tester.tap(finder.last, warnIfMissed: false);
+    await $.pump(const Duration(milliseconds: 400));
+  }
+
   // ── helpers ────────────────────────────────────────────────────────────────
 
   /// true, если [finder] стал видимым в пределах [timeout]; false по таймауту.
