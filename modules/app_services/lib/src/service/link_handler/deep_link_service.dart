@@ -2,20 +2,31 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:auth/auth.dart' show AuthDeepLinkHandler;
-import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
-import 'package:di/di.dart';
 import 'package:navigation/navigation.dart';
 import 'package:util/util.dart';
 
 @singleton
 class DeepLinkService implements Disposable, AuthDeepLinkHandler {
-  DeepLinkService() {
-    getInitialLink().then((value) => _unhandledInitLink = value);
-    _subscription = _instance.stringLinkStream.listen(onLinkHandle);
+  DeepLinkService(this._navigator) {
+    // Сбой плагина (нет нативной части, ошибка канала) не должен становиться
+    // необработанным исключением на старте: приложение работает и без ссылок.
+    unawaited(
+      getInitialLink()
+          .then<void>((value) => _unhandledInitLink = value)
+          .catchError(
+            (Object error, StackTrace stack) => Log.warning('Deeplink: initial link unavailable', error, stack),
+          ),
+    );
+    _subscription = _instance.stringLinkStream.listen(
+      onLinkHandle,
+      onError: (Object error, StackTrace stack) => Log.warning('Deeplink: link stream error', error, stack),
+    );
   }
+
+  final AppNavigator _navigator;
 
   StreamSubscription<String>? _subscription;
 
@@ -56,7 +67,7 @@ class DeepLinkService implements Disposable, AuthDeepLinkHandler {
       DeepLinkTarget.passwordReset => Routes.resetPassword,
       null => null,
     };
-    if (route != null) getIt<GoRouter>().push('$route?link=${Uri.encodeComponent(link)}');
+    if (route != null) _navigator.push('$route?link=${Uri.encodeComponent(link)}');
   }
 }
 

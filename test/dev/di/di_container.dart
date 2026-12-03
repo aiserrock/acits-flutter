@@ -1,5 +1,6 @@
 import 'package:app_services/app_services.dart';
 import 'package:di/di.dart';
+import 'package:navigation/navigation.dart' show AppNavigator, DeferredAppNavigator;
 import 'package:observability/observability.dart';
 
 import 'package:acits_flutter/di/di_container.dart' show registerCollectionSettings;
@@ -27,7 +28,7 @@ ObservabilitySetup? _observability;
   initializerName: r'$initDevGetIt',
   preferRelativeImports: true,
   asExtension: false,
-  ignoreUnregisteredTypes: [DebugService, Alice, ErrorReporter],
+  ignoreUnregisteredTypes: [DebugService, Alice, ErrorReporter, AppNavigator],
   externalPackageModulesAfter: [ExternalModule(AppServicesPackageModule), ExternalModule(ShellPackageModule)],
 )
 Future<void> initDevDi([ObservabilitySetup? setup]) async {
@@ -39,8 +40,12 @@ Future<void> initDevDi([ObservabilitySetup? setup]) async {
   // резолвят getIt<Alice>() в своих фабриках для HTTP-инспектора. navigatorKey
   // выше — Alice.showInspector() навигирует через него.
   getIt.registerSingleton(Alice(navigatorKey: _navigatorKey));
+  // До $initDevGetIt: AuthService и DeepLinkService получают навигатор в конструктор.
+  final navigator = DeferredAppNavigator();
+  getIt.registerSingleton<AppNavigator>(navigator);
   await $initDevGetIt(getIt, environmentFilter: NoEnvOrContains(Environment.dev));
   await registerCollectionSettings(observability);
   getIt.registerSingleton<List<NavigatorObserver>>(observability.navigatorObservers());
-  getIt.registerSingleton(createAppRouter());
+  final router = getIt.registerSingleton(createAppRouter());
+  navigator.attach(go: router.go, push: router.push);
 }

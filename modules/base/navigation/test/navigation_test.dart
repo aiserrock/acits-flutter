@@ -19,15 +19,6 @@ void main() {
   });
 
   group('RouteParams', () {
-    test('requireId parses path int', () {
-      expect(RouteParams.requireId({'id': '42'}), 42);
-    });
-
-    test('requireId throws on non-int', () {
-      expect(() => RouteParams.requireId({'id': 'x'}), throwsArgumentError);
-      expect(() => RouteParams.requireId(const {}), throwsArgumentError);
-    });
-
     test('optionalInt tolerates missing/invalid', () {
       expect(RouteParams.optionalInt({'id': '5'}, 'id'), 5);
       expect(RouteParams.optionalInt(const {}, 'id'), isNull);
@@ -39,24 +30,6 @@ void main() {
       expect(RouteParams.boolFlag(const {}, 'changePass'), isFalse);
       expect(RouteParams.optionalString({'q': ''}, 'q'), isNull);
       expect(RouteParams.optionalString({'q': 'cat'}, 'q'), 'cat');
-    });
-  });
-
-  group('AuthGuard', () {
-    test('unauthenticated is redirected to login from a private route', () {
-      final guard = AuthGuard(isAuthenticated: () => false);
-      expect(guard.redirect(Routes.animals), Routes.login);
-    });
-
-    test('public routes pass through when unauthenticated', () {
-      final guard = AuthGuard(isAuthenticated: () => false);
-      expect(guard.redirect(Routes.login), isNull);
-      expect(guard.redirect(Routes.splash), isNull);
-    });
-
-    test('authenticated passes through everywhere', () {
-      final guard = AuthGuard(isAuthenticated: () => true);
-      expect(guard.redirect(Routes.animals), isNull);
     });
   });
 }

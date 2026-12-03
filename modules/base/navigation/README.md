@@ -1,14 +1,15 @@
 # navigation
 
-Navigation **primitives** for ACITS: route path constants, typed query/path
-param codecs, and route guards built on `go_router`. It holds the pieces that
+Navigation **primitives** for ACITS: route path constants and typed query/path
+param codecs. It holds the pieces that
 are safe to share without creating a dependency cycle.
 
 ## Exports
 
 - **`Routes`** — kebab-case path constants (the single source of truth for URLs).
 - **Param codecs** — typed encode/decode helpers for path and query parameters.
-- **Guards** — `AuthGuard` and friends (redirect logic that needs no screen).
+- **`AppNavigator`** — context-free `go` / `push` for services (logout, deep
+  links); implemented over `GoRouter` in `shell`.
 
 ## Dependency rule
 

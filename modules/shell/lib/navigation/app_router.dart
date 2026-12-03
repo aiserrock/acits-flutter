@@ -38,6 +38,7 @@ import 'package:observability/observability.dart' show CollectionSettings;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:localization/localization.dart' show LocaleKeys;
 import 'package:di/di.dart';
+import 'package:navigation/navigation.dart' show RouteParams;
 import 'package:shell/navigation/auth_screen_bindings.dart';
 import 'package:shell/navigation/extra_codec.dart';
 import 'package:shell/navigation/route_error_screen.dart';
@@ -99,6 +100,13 @@ abstract final class AppRoutes {
 
   /// Построить путь к экрану деталей животного.
   static String animalDetailPath(int id) => '/animals/$id';
+
+  /// Target of the pre-tabs `/animal/:id` link. A mangled id goes to the list:
+  /// a redirect that throws leaves the user on a blank page.
+  static String legacyAnimalRedirect(Map<String, String> pathParameters) {
+    final id = RouteParams.optionalInt(pathParameters, 'id');
+    return id == null ? animals : animalDetailPath(id);
+  }
 
   /// Построить путь к галерее фото животного.
   static String photoGalleryPath(int animalId) => '/photo-gallery/$animalId';
@@ -172,10 +180,7 @@ GoRouter createAppRouter({
       ),
       // Paths used before the tabs had their own URLs: saved links and bookmarks keep working.
       GoRoute(path: '/root', redirect: (_, _) => AppRoutes.today),
-      GoRoute(
-        path: '/animal/:id',
-        redirect: (_, state) => AppRoutes.animalDetailPath(int.parse(state.pathParameters['id']!)),
-      ),
+      GoRoute(path: '/animal/:id', redirect: (_, state) => AppRoutes.legacyAnimalRedirect(state.pathParameters)),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => RootScreen(
           navigationShell: navigationShell,
@@ -206,17 +211,23 @@ GoRouter createAppRouter({
                     routes: [
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => AnimalDetailScreen(
-                          key: ValueKey(state.pathParameters['id']),
-                          id: int.parse(state.pathParameters['id']!),
-                          animalRepository: getIt<AnimalRepository>(),
-                          shelterProvider: getIt<CurrentShelterProvider>(),
-                          prescriptionRepository: getIt<PrescriptionRepository>(),
-                          commentsRepository: getIt<CommentsRepository>(),
-                          personalRouter: getIt<PersonalRouterService>(),
-                          commentFileOpener: getIt<CommentFileOpener>(),
-                          statusLabels: getIt<AnimalStatusLabels>(),
-                        ),
+                        builder: (context, state) {
+                          // A hand-typed or mangled link (`/animals/abc`) must
+                          // land on the error screen, not throw in the builder.
+                          final id = RouteParams.optionalInt(state.pathParameters, 'id');
+                          if (id == null) return const RouteErrorScreen();
+                          return AnimalDetailScreen(
+                            key: ValueKey(id),
+                            id: id,
+                            animalRepository: getIt<AnimalRepository>(),
+                            shelterProvider: getIt<CurrentShelterProvider>(),
+                            prescriptionRepository: getIt<PrescriptionRepository>(),
+                            commentsRepository: getIt<CommentsRepository>(),
+                            personalRouter: getIt<PersonalRouterService>(),
+                            commentFileOpener: getIt<CommentFileOpener>(),
+                            statusLabels: getIt<AnimalStatusLabels>(),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -326,12 +337,16 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.photoGallery,
-        builder: (context, state) => PhotoGalleryScreen(
-          animalId: int.parse(state.pathParameters['animalId']!),
-          repository: getIt<AnimalRepository>(),
-          shelterProvider: getIt<CurrentShelterProvider>(),
-          imageLoader: getIt<ImageBytesLoader>(),
-        ),
+        builder: (context, state) {
+          final animalId = RouteParams.optionalInt(state.pathParameters, 'animalId');
+          if (animalId == null) return const RouteErrorScreen();
+          return PhotoGalleryScreen(
+            animalId: animalId,
+            repository: getIt<AnimalRepository>(),
+            shelterProvider: getIt<CurrentShelterProvider>(),
+            imageLoader: getIt<ImageBytesLoader>(),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.personal,

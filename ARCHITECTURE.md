@@ -198,16 +198,16 @@ One codebase for mobile + web/PWA + desktop. No web-only entrypoint, no
   extended ≥ 840 → two-pane ≥ 1200); `LayoutBuilder` handles local sizing inside
   panes. `sizeOf` subscribes to size changes, so the layout rebuilds fluidly on
   browser resize.
-- **Platform services behind conditional-import ports** in `base`
-  (`DocumentExportService` for share/print, file download, web insets, PWA
-  standalone detection). Web implementations use **`package:web` +
+- **Platform services behind ports with conditional imports.** A feature
+  declares the port it needs (`media`: `DocExporterPort`, `PdfjsReadyPort`,
+  `ImageBytesLoader`); `app_services` implements it over the io/web pair
+  (`DocExporter`, `PdfjsReady`). Web implementations use **`package:web` +
   `dart:js_interop`**, never `dart:html`. Callers depend on the port and never
   branch on platform.
-- **Photo upload** is a single `PhotoUploadService` port. The current backend
-  takes photos as base64 inside a full `PUT Animal`, so the shipped
-  implementation is durable whole-request retry; true resumable/background
-  upload (native pigeon + web Background Fetch) sits behind a capability gate,
-  documented in the design spec as backlog.
+- **Photo upload** goes through `AnimalRepository.updatePhotos`: one
+  `PATCH /animals/{id}/` carrying only `images` (base64) and `valid_images`.
+  There is no upload endpoint on the backend yet; resumable or background
+  upload waits for one and would replace that single method.
 
 ## Migration history (strangler)
 

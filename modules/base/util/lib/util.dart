@@ -1,5 +1,5 @@
 /// Pure cross-cutting utilities shared across the app: [Result]/[Failure],
-/// [AppTask] startup pipeline, platform-service ports, [DataState], and pure
+/// [AppTask] startup pipeline, [DataState], logging, and pure
 /// shared utilities (validators, safe-emit, app version, date/URL).
 ///
 /// This barrel is the public API of the package. `util` depends on nothing
@@ -11,9 +11,6 @@ export 'src/logger/app_bloc_observer.dart';
 export 'src/logger/app_talker.dart';
 export 'src/logger/log.dart';
 export 'src/logger/reporting_talker_observer.dart';
-export 'src/platform/document_export_service.dart';
-export 'src/platform/photo_upload_service.dart';
-export 'src/platform/platform_ports.dart';
 export 'src/result/result.dart';
 export 'src/state/data_state.dart';
 export 'src/task/app_task.dart';
