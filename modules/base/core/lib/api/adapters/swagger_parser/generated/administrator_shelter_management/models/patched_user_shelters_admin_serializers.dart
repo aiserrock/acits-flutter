@@ -16,8 +16,6 @@ part 'patched_user_shelters_admin_serializers.g.dart';
 class PatchedUserSheltersAdminSerializers {
   const PatchedUserSheltersAdminSerializers({
     this.id,
-
-    /// User serializer.
     this.user,
     this.userId,
 
@@ -39,8 +37,7 @@ class PatchedUserSheltersAdminSerializers {
   )
   final int? id;
 
-  /// User serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final UserSerializers? user;
 
   @JsonKey(

@@ -15,8 +15,6 @@ part 'prescription_execution_today.g.dart';
 class PrescriptionExecutionToday {
   const PrescriptionExecutionToday({
     this.id,
-
-    /// PrescriptionShort serializer.
     this.prescription,
     this.executeAt,
     this.additionalProperties = const {},
@@ -32,8 +30,7 @@ class PrescriptionExecutionToday {
   )
   final int? id;
 
-  /// PrescriptionShort serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final PrescriptionShort? prescription;
 
   @JsonKey(

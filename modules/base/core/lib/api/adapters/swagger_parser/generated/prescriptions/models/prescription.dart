@@ -1153,9 +1153,6 @@ class ParasitesTreatmentPrescription implements Prescription {
 
     /// * `PARASITES_TREATMENT` - PARASITES_TREATMENT
     this.myType,
-
-    /// Serializer for extra attributes passed for prescriptions
-    /// with ParasitesTreatment type. Validated data stored as JSON then.
     this.extraTypeAttributes,
 
     /// * `EVERYDAY` - Everyday
@@ -1206,13 +1203,7 @@ class ParasitesTreatmentPrescription implements Prescription {
   )
   final ParasitesTreatmentPrescriptionMyTypeEnum? myType;
 
-  /// Serializer for extra attributes passed for prescriptions
-  /// with ParasitesTreatment type. Validated data stored as JSON then.
-  @JsonKey(
-    name: "extra_type_attributes",
-    disallowNullValue: true,
-    includeIfNull: false,
-  )
+  @JsonKey(name: "extra_type_attributes", includeIfNull: false)
   final ParasitesPrescriptionExtraAttr? extraTypeAttributes;
 
   /// * `EVERYDAY` - Everyday

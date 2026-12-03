@@ -31,8 +31,6 @@ class PrescriptionShort {
     this.myType,
     this.extraTypeAttributes,
     this.description,
-
-    /// PrescriptionAnimal serializer.
     this.animal,
     this.drugs,
     this.createdBy,
@@ -74,8 +72,7 @@ class PrescriptionShort {
   @JsonKey(includeIfNull: false)
   final String? description;
 
-  /// PrescriptionAnimal serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final AnimalShort? animal;
 
   @JsonKey(includeIfNull: false)
