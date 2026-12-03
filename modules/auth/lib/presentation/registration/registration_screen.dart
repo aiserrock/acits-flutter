@@ -403,12 +403,28 @@ class RegistrationLoginBtn extends StatelessWidget {
 }
 
 /// переключатель персональных данных
-class RegistrationPersonalData extends StatelessWidget {
+class RegistrationPersonalData extends StatefulWidget {
   const RegistrationPersonalData({super.key});
+
+  @override
+  State<RegistrationPersonalData> createState() => _RegistrationPersonalDataState();
+}
+
+class _RegistrationPersonalDataState extends State<RegistrationPersonalData> {
+  // Живёт вместе с виджетом: распознаватель жестов держит ресурсы, пока его не
+  // освободят, а создавать новый на каждую перестройку значит терять прежние.
+  late final TapGestureRecognizer _termsRecognizer = TapGestureRecognizer()..onTap = _onPrivateTermsPressed;
+
+  @override
+  void dispose() {
+    _termsRecognizer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final scope = RegistrationScope._scope(context);
+    final theme = Theme.of(context);
     return Row(
       children: [
         BlocSelector<RegistrationCubit, RegistrationState, bool>(
@@ -433,10 +449,14 @@ class RegistrationPersonalData extends StatelessWidget {
                 TextSpan(text: LocaleKeys.regAgreePersonalDataPart0.tr()),
                 TextSpan(
                   text: LocaleKeys.regAgreePersonalDataPart1.tr(),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.blue, decoration: TextDecoration.underline),
-                  recognizer: TapGestureRecognizer()..onTap = _onPrivateTermsPressed,
+                  // Акцент темы, а не фиксированный синий: в тёмной теме он
+                  // осветлён и остаётся читаемым на тёмном фоне.
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                    decorationColor: theme.colorScheme.primary,
+                  ),
+                  recognizer: _termsRecognizer,
                 ),
               ],
             ),
