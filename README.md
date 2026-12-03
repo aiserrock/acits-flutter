@@ -38,12 +38,18 @@ The codebase is a layered melos **workspace**: a thin root app plus versioned pa
 acits_flutter/           # root app: entrypoints, AppTask startup, DI wiring, MaterialApp.router
 ├── packages/            # reserved for forks of external libs + truly generic reusable libs (currently empty)
 └── modules/             # all project code
-    ├── base/            #   Result/Failure, dio client + interceptors, AppTask, platform ports
-    ├── core/            #   domain/ (shared entities, repo ifaces, Transformable<T>) + api/ (ports, OUR DTOs, adapter)
+    ├── base/            #   foundation packages, one folder each:
+    │   ├── util/        #     Result/Failure, AppTask, logging, platform ports
+    │   ├── network/     #     dio client + interceptors
+    │   ├── core/        #     domain/ (shared entities, repo ifaces) + api/ (ports, OUR DTOs, adapter)
+    │   ├── navigation/  #     route constants (no feature imports)
+    │   ├── localization/#     generated LocaleKeys
+    │   ├── observability/ #   error reporting, analytics, data scrubbing
+    │   └── di/          #     the getIt instance
     ├── ui_kit/          #   Material 3 tokens, breakpoints, AdaptiveScaffold, components
-    ├── navigation/      #   route constants, param codecs, guards (no feature imports)
-    ├── l10n/            #   generated LocaleKeys
-    └── animals/ · …     #   feature packages (data / domain / presentation); animals is the reference slice
+    ├── animals/ · …     #   feature packages (data / domain / presentation); animals is the reference slice
+    ├── app_services/    #   services that bridge features: session, storage, DI registers
+    └── shell/           #   screens that compose features, the router tree
 ```
 
 The generated HTTP client lives **only** inside `core/lib/api/adapters/`, behind stable ports speaking our own DTOs — so swapping the generator (retrofit, openapi-generator, …) touches one package, not the app. See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the full package DAG, the ports-and-adapters boundary, and the request flow.
@@ -55,7 +61,7 @@ git clone https://github.com/aiserrock/acits-flutter.git
 cd acits-flutter
 fvm install && fvm flutter pub get      # resolves the whole workspace
 fvm dart run build_runner build --delete-conflicting-outputs   # app DI / json / assets
-melos genapi                            # API client (swagger_parser, isolated in modules/core)
+melos genapi                            # API client (swagger_parser, isolated in modules/base/core)
 fvm flutter run -t test/dev/main.dart --flavor dev
 ```
 
@@ -63,7 +69,7 @@ fvm flutter run -t test/dev/main.dart --flavor dev
 
 ## Builds
 
-CI runs on pull requests (lint, analyse, test, build) — a plain merge to `main`/`develop` triggers nothing on its own, since the PR that landed it already went through the full pipeline.
+CI runs on pull requests (lint, analyse, test with coverage, signed Android and iOS builds). A merge into `develop` does not repeat those checks, the pull request already passed them; it only rebuilds and redeploys the dev web app to GitHub Pages.
 
 Store releases are built once and promoted: pushing a `release/*` branch uploads signed builds to the internal channels (Google Play internal track, TestFlight, RuStore moderation, Firebase App Distribution), and pushing a `v*` tag on that commit promotes them to production and publishes a [GitHub Release](https://github.com/aiserrock/acits-flutter/releases). See [doc/release.md](doc/release.md). A push to `develop` deploys the dev web build to **[GitHub Pages](https://aiserrock.github.io/acits-flutter/)**, and every CI run posts a build notification to the **[build notifications channel](https://t.me/acitsFlutterBuildNotifications)** on Telegram.
 

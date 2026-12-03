@@ -79,7 +79,8 @@ fvm dart <команда>
    cp android/app/src/dev/google-services.json.example android/app/src/dev/google-services.json
    cp android/app/src/prod/google-services.json.example android/app/src/prod/google-services.json
    # iOS
-   cp ios/Runner/GoogleService-Info.plist.example ios/Runner/GoogleService-Info.plist
+   cp ios/flavors/dev/GoogleService-Info.plist.example ios/flavors/dev/GoogleService-Info.plist
+   cp ios/flavors/prod/GoogleService-Info.plist.example ios/flavors/prod/GoogleService-Info.plist
    ```
 
    > Шаблон `key.properties.example` в `android/keystore/` работает так же, если нужно локально настроить подпись.

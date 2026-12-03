@@ -81,8 +81,9 @@ A working Android and/or iOS toolchain (Android Studio / Xcode) is also required
    # Android — per-flavour, one file per flavour:
    cp android/app/src/dev/google-services.json.example android/app/src/dev/google-services.json
    cp android/app/src/prod/google-services.json.example android/app/src/prod/google-services.json
-   # iOS
-   cp ios/Runner/GoogleService-Info.plist.example ios/Runner/GoogleService-Info.plist
+   # iOS — per-flavour as well:
+   cp ios/flavors/dev/GoogleService-Info.plist.example ios/flavors/dev/GoogleService-Info.plist
+   cp ios/flavors/prod/GoogleService-Info.plist.example ios/flavors/prod/GoogleService-Info.plist
    ```
 
    > The `key.properties.example` under `android/keystore/` follows the same pattern if you need signing configured locally.
@@ -186,9 +187,9 @@ docs: update contributing guide for FVM 3.50
 
 - **State returns `Result<Failure, T>`** (`base`) from repositories. Use **Bloc + freezed state** when a screen has ≥2 event sources or a non-trivial flow; otherwise **Cubit + Equatable** (with the shared `DataState<T>` from `base`). Prefer `copyWith` over hand-rolled sealed states when the state has many fields.
 
-- **Storage** goes through the wrappers in `lib/service/` around `flutter_secure_storage` and `shared_preferences`. Do not call `SharedPreferences.getInstance()` directly from features.
+- **Storage** goes through the wrappers in `modules/app_services` (`PreferenceStorage`, `AuthRepository`, key names in `StorageKeys`) around `flutter_secure_storage` and `shared_preferences`. Key names are the on-device format of released builds: see `doc/storage.md` before renaming one. Do not call `SharedPreferences.getInstance()` directly from features.
 
-- **Prefer `package:` imports** (`package:acits_flutter/...`) over relative imports. Each screen folder ships a `<feature>.dart` barrel; the project-wide `export.dart` barrel re-exports shared pieces.
+- **Prefer `package:` imports** (`package:<module>/...`) over relative imports. Each module exposes one barrel, `<module>.dart`, and other packages import only that; `src/` of another package is off limits.
 
 - **Doc-comments are written in Russian** to match the existing codebase.
 
