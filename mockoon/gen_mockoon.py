@@ -19,16 +19,22 @@ def det_uuid(seed: str) -> str:
 def dog_img(n):  return f"https://placedog.net/{{}}?id={n}"
 def cat_img(n):  return f"https://cataas.com/cat?width={{w}}&height={{h}}&{n}"  # placeholder, заменим ниже
 
+# Фото отдаёт сам мок (маршрут /media/mock/:kind/:seed.jpg, файлы mockoon/files/).
+# Внешние фотохостинги отвечают 403 клиентам вне браузера (dio приложения, раннеры
+# CI), и сценарий редактирования фото не получал оригинал. Приложение берёт адрес
+# картинки как есть, поэтому он абсолютный и собирается из заголовка Host запроса:
+# эмулятор Android видит мок как 10.0.2.2, симулятор iOS — как localhost.
+MEDIA_BASE = "http://{{header 'host'}}/media/mock"
+
+def thumbs(kind, n):
+    url = f"{MEDIA_BASE}/{kind}/{n}.jpg"
+    return {"large": url, "medium": url, "small": url}
+
 def thumbs_dog(n):
-    # placedog.net хранит id 1..255 — держим seed в этом диапазоне
-    n = (n % 250) + 1
-    base = "https://placedog.net"
-    return {"large": f"{base}/900/600?id={n}", "medium": f"{base}/400/400?id={n}", "small": f"{base}/128/128?id={n}"}
+    return thumbs("dog", n)
 
 def thumbs_cat(n):
-    # cataas отдаёт стабильное фото по /cat/<id-ish> — используем seed через query, картинка кэшируется CDN
-    base = f"https://cataas.com/cat"
-    return {"large": f"{base}?width=900&height=600&s={n}", "medium": f"{base}?width=400&height=400&s={n}", "small": f"{base}?width=128&height=128&s={n}"}
+    return thumbs("cat", n)
 
 SHELTER_ID = 1
 SHELTER_NAME = "Приют «Добрые лапы»"

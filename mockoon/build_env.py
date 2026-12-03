@@ -305,6 +305,18 @@ stub("notes-delete", "delete", "/api/v1/animals/notes/:id/", None, "Удалит
 stub("animals-files", "get", "/api/v1/animals/:id/files/", [], "Файлы животного (stub)")
 stub("animals-history", "get", "/api/v1/animals/:id/history/", SH[DEFAULT_SID]["animals_list"], "История животного (stub)")
 
+# ---------- Фото животных ----------
+# Файлы лежат в mockoon/files/: собака и кошка из ассетов ui_kit, сжатые в JPEG.
+# Номер в пути только делает адреса разными — отдаётся один файл на вид.
+for _kind in ("dog", "cat"):
+    _img = resp(f"media-{_kind}-200", "", 200, default=True, label=f"{_kind}.jpg")
+    _img["bodyType"] = "FILE"
+    _img["filePath"] = f"files/{_kind}.jpg"
+    _img["headers"] = [{"key": "Content-Type", "value": "image/jpeg"}]
+    _img["disableTemplating"] = True
+    routes.append(route(f"media-{_kind}", "get", f"/media/mock/{_kind}/:seed", [_img],
+                        "Фото животного для мок-данных (картинки внешних хостингов недоступны клиентам вне браузера)"))
+
 # ---------- PDF-карточка животного ----------
 def minimal_pdf(text):
     """Одностраничный PDF с корректной таблицей xref: его открывает системный

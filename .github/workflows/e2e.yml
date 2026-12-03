@@ -63,9 +63,7 @@ jobs:
           - name: prescription
             targets: --target integration_test/prescription_add_test.dart
           - name: photo
-            # The editor's export does not finish under software rendering; CI
-            # checks that the original opens in the editor and closes back.
-            targets: --target integration_test/photo_edit_test.dart --dart-define=ACITS_E2E_EXPORT_PHOTO=false
+            targets: --target integration_test/photo_edit_test.dart
           - name: pdf
             targets: --target integration_test/pdf_view_test.dart
     env:

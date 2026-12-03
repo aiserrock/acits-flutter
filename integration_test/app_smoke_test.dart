@@ -5,6 +5,7 @@ import 'package:patrol/patrol.dart';
 
 import 'package:localization/localization.dart';
 import 'package:shell/res/l10n.dart';
+import 'support/semantics_guard.dart';
 
 /// Дымовой e2e-тест (Patrol): проверяет, что связка Flutter + easy_localization
 /// поднимается на устройстве и переводы доступны.
@@ -15,6 +16,7 @@ import 'package:shell/res/l10n.dart';
 /// Это база для дальнейших сценарных тестов (логин, список животных и т.д.),
 /// которые будут гонять реальный `main()` через DI.
 void main() {
+  ignorePlatformSemanticsToggles();
   patrolTest('localisation boots and renders a translated string', ($) async {
     await EasyLocalization.ensureInitialized();
 

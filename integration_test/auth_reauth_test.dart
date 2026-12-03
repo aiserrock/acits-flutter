@@ -7,6 +7,7 @@ import 'package:shell/shell.dart' show AppRoutes;
 import 'support/app_boot.dart';
 import 'support/flows.dart';
 import 'support/test_credentials.dart';
+import 'support/semantics_guard.dart';
 
 /// Сценарий 2 — повторная авторизация (авто-вход по сохранённой сессии).
 ///
@@ -25,6 +26,7 @@ import 'support/test_credentials.dart';
 ///
 /// Запуск: `patrol test --target integration_test/auth_reauth_test.dart --flavor dev`.
 void main() {
+  ignorePlatformSemanticsToggles();
   final creds = TestCredentials.fromEnv();
 
   patrolTest('returning user is auto-logged-in to root without credentials', ($) async {

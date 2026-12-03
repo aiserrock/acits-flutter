@@ -8,6 +8,7 @@ import 'package:shell/shell.dart' show AnimalDetailTestKeys;
 import 'support/app_boot.dart';
 import 'support/flows.dart';
 import 'support/test_credentials.dart';
+import 'support/semantics_guard.dart';
 
 const _animal = String.fromEnvironment('ACITS_TEST_ANIMAL', defaultValue: 'Рекс');
 const _wait = Duration(seconds: 40);
@@ -20,6 +21,7 @@ const _wait = Duration(seconds: 40);
 ///
 /// Запуск: `tool/ci/e2e_mock.sh --target integration_test/prescription_add_test.dart`.
 void main() {
+  ignorePlatformSemanticsToggles();
   final creds = TestCredentials.fromEnv();
 
   patrolTest('a prescription is added from the animal card through the date, time and dosage pickers', ($) async {

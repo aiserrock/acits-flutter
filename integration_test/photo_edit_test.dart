@@ -7,24 +7,23 @@ import 'package:patrol/patrol.dart';
 import 'support/app_boot.dart';
 import 'support/flows.dart';
 import 'support/test_credentials.dart';
+import 'support/semantics_guard.dart';
 
 const _animal = String.fromEnvironment('ACITS_TEST_ANIMAL', defaultValue: 'Рекс');
 const _wait = Duration(seconds: 40);
 
-/// Нажимать ли «Готово» в редакторе (перекодирование фото). В CI выключено:
-/// `--dart-define=ACITS_E2E_EXPORT_PHOTO=false`.
-const _exportPhoto = bool.fromEnvironment('ACITS_E2E_EXPORT_PHOTO', defaultValue: true);
-
 /// Сценарий 9 — редактирование уже загруженного фото.
 ///
 /// Из карточки открываем галерею, жмём «Редактировать» на загруженном фото:
-/// оригинал докачивается и открывается в редакторе. Применяем без изменений —
-/// редактор закрывается, галерея остаётся с фото.
+/// оригинал докачивается и открывается в редакторе. Поворачиваем фото и жмём
+/// «Готово»: редактор закрывается, а галерея остаётся на экране с исправленным
+/// фото. До исправления «Готово» закрывало и галерею, и правка пропадала.
 ///
-/// Нужен интернет: фото мок-набора лежат на внешнем хостинге картинок.
+/// Фото отдаёт сам мок (`/media/mock/...`), интернет не нужен.
 ///
 /// Запуск: `tool/ci/e2e_mock.sh --target integration_test/photo_edit_test.dart`.
 void main() {
+  ignorePlatformSemanticsToggles();
   final creds = TestCredentials.fromEnv();
 
   patrolTest('an uploaded photo opens in the editor and comes back to the gallery', ($) async {
@@ -46,15 +45,15 @@ void main() {
     // Редактор открылся с докачанным оригиналом.
     await $(Icons.done).waitUntilVisible(timeout: _wait);
 
-    if (_exportPhoto) {
-      // «Готово»: фото перекодируется и возвращается в галерею.
-      await $(Icons.done).first.tap();
-    } else {
-      // Закрыть без сохранения. На эмуляторе CI с программным рендерингом
-      // перекодирование не укладывается даже в три минуты, поэтому там сценарий
-      // проверяет открытие редактора, а сохранение — локальные прогоны и iOS.
-      await $(Icons.clear).first.tap();
-    }
+    // Правка: поворот в редакторе обрезки, применить, затем «Готово».
+    await $(Icons.crop_rotate_rounded).tap();
+    await $(Icons.rotate_90_degrees_ccw_outlined).waitUntilVisible(timeout: _wait);
+    await $(Icons.rotate_90_degrees_ccw_outlined).tap();
+    // Две кнопки «Готово» — у редактора обрезки и у главного редактора; у обеих
+    // подсказка «Done». Видимая и доступная для нажатия — та, что сверху.
+    await $(find.byTooltip('Done')).hitTestable().tap();
+    await $(Icons.crop_rotate_rounded).waitUntilVisible(timeout: _wait);
+    await $(find.byTooltip('Done')).hitTestable().tap();
 
     // Редактор закрылся, галерея снова на экране вместе с фото.
     await $(LocaleKeys.galleryChoosePhotos.tr()).waitUntilVisible(timeout: _wait);

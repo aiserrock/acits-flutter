@@ -10,6 +10,7 @@ import 'package:ui_kit/ui_kit.dart' show AppLocale, LocaleSwitcher;
 import 'support/app_boot.dart';
 import 'support/flows.dart';
 import 'support/test_credentials.dart';
+import 'support/semantics_guard.dart';
 
 /// Сценарий 11 — переключатель языка на экране входа и в боковом меню.
 ///
@@ -20,6 +21,7 @@ import 'support/test_credentials.dart';
 ///
 /// Запуск: `tool/ci/e2e_mock.sh --target integration_test/locale_switch_test.dart`.
 void main() {
+  ignorePlatformSemanticsToggles();
   final creds = TestCredentials.fromEnv();
 
   patrolTest('the language switcher redraws the login screen and the drawer in the chosen language', ($) async {

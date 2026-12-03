@@ -20,10 +20,33 @@ Future<Uint8List?> openPhotoEditor(BuildContext context, Uint8List source) {
 /// Включён только crop/rotate (+ пинч-зум и зум двойным тапом в главном
 /// редакторе). Остальные редакторы (paint/text/filter/blur/emoji/sticker/tune)
 /// выключены — нужны только кадрирование, поворот и приближение.
-class PhotoEditorScreen extends StatelessWidget {
+/// The editor's callbacks for one editing session.
+///
+/// On "done" the editor calls both of them: first `onImageEditingComplete`
+/// with the bytes, then `onCloseEditor`. The cross and back call only
+/// `onCloseEditor`. Each callback used to pop the route, so "done" closed the
+/// editor and the screen under it, and the edited photo was lost. Now only the
+/// close pops ([close]), and the bytes are kept for it ([keep]).
+@visibleForTesting
+ProImageEditorCallbacks editorCallbacks({required void Function(Uint8List bytes) keep, required VoidCallback close}) {
+  return ProImageEditorCallbacks(
+    onImageEditingComplete: (bytes) async => keep(bytes),
+    onCloseEditor: (mode) => close(),
+  );
+}
+
+class PhotoEditorScreen extends StatefulWidget {
   const PhotoEditorScreen({required this.source, super.key});
 
   final Uint8List source;
+
+  @override
+  State<PhotoEditorScreen> createState() => _PhotoEditorScreenState();
+}
+
+class _PhotoEditorScreenState extends State<PhotoEditorScreen> {
+  /// The edited photo, set on "done" and returned when the editor closes.
+  Uint8List? _result;
 
   @override
   Widget build(BuildContext context) {
@@ -44,16 +67,11 @@ class PhotoEditorScreen extends StatelessWidget {
 
   Widget _buildEditor(BuildContext context, ThemeData theme) {
     return ProImageEditor.memory(
-      source,
-      callbacks: ProImageEditorCallbacks(
-        // Готовые байты кадрированного/повёрнутого фото. Отдаём их наверх через
-        // pop — openPhotoEditor резолвится этим значением.
-        onImageEditingComplete: (bytes) async {
-          if (context.mounted) Navigator.of(context).pop(bytes);
-        },
-        // Крестик/назад без сохранения — отмена (openPhotoEditor -> null).
-        onCloseEditor: (mode) {
-          if (context.mounted) Navigator.of(context).pop();
+      widget.source,
+      callbacks: editorCallbacks(
+        keep: (bytes) => _result = bytes,
+        close: () {
+          if (context.mounted) Navigator.of(context).pop(_result);
         },
       ),
       configs: ProImageEditorConfigs(
