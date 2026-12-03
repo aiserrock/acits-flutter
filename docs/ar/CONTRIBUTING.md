@@ -81,7 +81,8 @@ fvm dart <command>
    cp android/app/src/dev/google-services.json.example android/app/src/dev/google-services.json
    cp android/app/src/prod/google-services.json.example android/app/src/prod/google-services.json
    # iOS
-   cp ios/Runner/GoogleService-Info.plist.example ios/Runner/GoogleService-Info.plist
+   cp ios/flavors/dev/GoogleService-Info.plist.example ios/flavors/dev/GoogleService-Info.plist
+   cp ios/flavors/prod/GoogleService-Info.plist.example ios/flavors/prod/GoogleService-Info.plist
    ```
 
    > يتبع ملف `key.properties.example` الموجود تحت `android/keystore/` النمط نفسه إذا احتجت إلى إعداد التوقيع (signing) محليًا.
