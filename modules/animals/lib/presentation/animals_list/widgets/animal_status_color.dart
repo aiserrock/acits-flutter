@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_kit/ui_kit.dart' show AppTheme;
 
 import 'package:animals/domain/domain.dart';
 
@@ -14,7 +15,8 @@ extension AnimalStatusColorX on AnimalStatus {
       case AnimalStatus.released:
         return const Color(0xFF54D4D4);
       case AnimalStatus.inTheShelter:
-        return const Color(0xFF6775E0);
+        // The brand colour. It used to be a literal one unit off it (0xFF6775E0).
+        return AppTheme.brand;
       case AnimalStatus.overexposure:
         return const Color(0xFFF2984A);
       case AnimalStatus.hospital:
