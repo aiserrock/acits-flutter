@@ -23,7 +23,6 @@ import 'package:app_services/src/service/client/personal_register.dart' as _i118
 import 'package:app_services/src/service/client/prescriptions_register.dart' as _i68;
 import 'package:app_services/src/service/config/config_service.dart' as _i277;
 import 'package:app_services/src/service/debug/debug_service.dart' as _i64;
-import 'package:app_services/src/service/document/document_export_service_bridge.dart' as _i11;
 import 'package:app_services/src/service/env/env_register.dart' as _i311;
 import 'package:app_services/src/service/file/file_repository.dart' as _i530;
 import 'package:app_services/src/service/file/file_service.dart' as _i589;
@@ -43,7 +42,6 @@ import 'package:network/network.dart' as _i372;
 import 'package:personal/personal.dart' as _i1007;
 import 'package:prescriptions/prescriptions.dart' as _i857;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
-import 'package:util/util.dart' as _i609;
 
 const String _prod = 'prod';
 
@@ -69,7 +67,6 @@ class AppServicesPackageModule extends _i526.MicroPackageModule {
     gh.factory<_i249.PdfjsReadyPort>(() => const _i428.AppPdfjsReady());
     gh.factory<_i249.ImageBytesLoader>(() => _i428.DioImageBytesLoader());
     gh.factory<_i372.TokenRefresher>(() => const _i299.AuthServiceTokenRefresher());
-    gh.factory<_i609.DocumentExportService>(() => _i11.DocumentExportServiceBridge());
     gh.factory<_i249.DocExporterPort>(() => _i428.AppDocExporter());
     gh.factory<_i372.ClientInfoProvider>(() => const _i299.AppClientInfoProvider());
     gh.factory<_i372.LocaleProvider>(() => const _i299.ConfigServiceLocaleProvider());

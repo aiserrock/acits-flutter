@@ -29,6 +29,8 @@ dependencies:
     path: ../base/di
   observability:
     path: ../base/observability
+  navigation:
+    path: ../base/navigation
 
   # Feature modules whose screens/router contracts the shell composes.
   animals:

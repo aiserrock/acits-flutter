@@ -12,9 +12,6 @@ depends on no other workspace package, and everything else may depend on it.
   Transport exceptions are mapped onto it in the data layer (see `core/data.dart`).
 - **`DataState<T>`** — the loading/content/error state cubits emit.
 - **`AppTask`** — the phased startup pipeline the entrypoints run.
-- **Platform ports** — `DocumentExportService`, `PhotoUploadService` and friends:
-  abstractions whose io/web implementations live where they can be
-  conditionally imported.
 - **Logging** — `AppTalker` and the BLoC observer.
 - **Helpers** — validators, `safeEmit`, app version, date and URL utilities.
 

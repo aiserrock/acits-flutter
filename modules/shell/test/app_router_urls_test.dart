@@ -193,6 +193,15 @@ void main() {
     });
   });
 
+  group('non-numeric ids in the path', () {
+    testWidgets('/photo-gallery/abc shows the error screen instead of throwing', (tester) async {
+      await open(tester, '/photo-gallery/abc');
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(RouteErrorScreen), findsOneWidget);
+    });
+  });
+
   group('/prescription-edit', () {
     testWidgets('?id= loads the prescription and its animal through the repository', (tester) async {
       await open(tester, '${AppRoutes.prescriptionEdit}?id=5');
