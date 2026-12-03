@@ -25,11 +25,21 @@ npx @mockoon/cli start --data mockoon/mockoon.json --port 3000
 
 ## Как направить приложение на мок
 
-Базовый адрес контуров лежит в `lib/domain/env.dart` (`AcitsEnvUrls`).
-Для локального мока укажи `http://10.0.2.2:3000` (Android-эмулятор) или
-`http://localhost:3000` (iOS-симулятор/десктоп) вместо боевого хоста —
-например, добавив пункт в список окружений debug-экрана или временно в
-`EnvRegistrer.createEnv()`.
+Dev-сборка принимает адрес API через `--dart-define`, код править не нужно:
+
+```bash
+# Android-эмулятор (10.0.2.2 — это localhost хост-машины)
+fvm flutter run -t test/dev/main.dart --flavor dev --dart-define=ACITS_API_URL=http://10.0.2.2:3000
+
+# iOS-симулятор, web, desktop
+fvm flutter run -t test/dev/main.dart --flavor dev --dart-define=ACITS_API_URL=http://localhost:3000
+```
+
+То же значение можно ввести на устройстве: debug-экран → Endpoint → Custom (mockoon).
+Сохранённый там адрес имеет приоритет над `--dart-define`.
+
+Адрес по умолчанию задаёт `test/dev/env/env_register.dart` (контур dev-0), список контуров —
+`AcitsEnvUrls` в `modules/app_services/lib/src/domain/env.dart`.
 
 ## Переключение между организациями
 
