@@ -83,7 +83,8 @@ Plugin, генератор API на текущем мажоре.
 - ✅ **Гейт качества как единый источник** — M. Команды формата и тестов продублированы в
   `pubspec.yaml` (melos) и `ci.yml`. Сделано: `tool/ci/gate.sh` вызывают и melos, и CI;
   strict-режимы анализатора (`strict-casts`, `strict-inference`, `strict-raw-types`,
-  `unawaited_futures`) во всех пакетах. Coverage и проверка актуальности сгенерированного кода —
+  `unawaited_futures`) во всех пакетах. Coverage собирается в CI (`tool/ci/gate.sh coverage`,
+  отчёт в сводке джобы и артефактом, без порога). Проверка актуальности сгенерированного кода —
   после релиза.
 - ✅ **Golden-тесты, одинаковые на macOS и в CI** — M. Эталоны сняты на Linux и локально падают;
   `melos run test` из-за этого не доходит до `modules/base/*`. Перевести на `alchemist` с

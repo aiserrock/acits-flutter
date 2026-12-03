@@ -299,6 +299,7 @@ To add a string:
   fvm flutter test --name "description substring"
   ```
 
+- **Coverage**: `fvm dart run melos run test:coverage` runs the same tests with line coverage across the app and every package, writes `coverage/lcov.info` and prints a per-package table. Generated code is excluded. CI publishes the table in the Test job summary and keeps the report as the `coverage` artifact; there is no threshold.
 - **End-to-end tests** use **Patrol** (`integration_test/`, configured in the `patrol:` block of `pubspec.yaml`):
 
   ```bash
