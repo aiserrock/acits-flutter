@@ -123,7 +123,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # A lost device does not fail this step by itself (continue-on-error): the
+      # retry below and the final check decide. A failed scenario is never retried.
       - name: Run the scenarios
+        id: first
+        continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
@@ -142,10 +146,10 @@ jobs:
           script: tool/ci/e2e_mock.sh ${{ matrix.shard.targets }}
 
       # Once more on a new emulator, only when the first one went offline with
-      # no scenario failed (tool/ci/e2e_mock.sh leaves the marker). A failed
-      # scenario is never retried.
+      # no scenario failed (tool/ci/e2e_mock.sh leaves the marker).
       - name: Run the scenarios again on a fresh emulator
-        if: failure() && hashFiles('build/e2e/infra-failure') != ''
+        id: retry
+        if: steps.first.outcome == 'failure' && hashFiles('build/e2e/infra-failure') != ''
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
@@ -162,6 +166,21 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: tool/ci/e2e_mock.sh ${{ matrix.shard.targets }}
+
+      # The job's verdict: green when the first run passed, or when it only lost
+      # the device and the retry passed. A failed scenario on the first run, or
+      # any failure of the retry, fails the job.
+      - name: Scenarios passed
+        if: always()
+        env:
+          FIRST: ${{ steps.first.outcome }}
+          RETRY: ${{ steps.retry.outcome }}
+        run: |
+          echo "first run: $FIRST, retry: ${RETRY:-not run}"
+          if [ "$FIRST" = "success" ] || [ "$RETRY" = "success" ]; then
+            exit 0
+          fi
+          exit 1
 
       # What the machine looked like when the run ended: a dead emulator leaves no
       # test report, and memory or disk exhaustion is the usual cause.
