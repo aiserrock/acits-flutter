@@ -12,7 +12,6 @@ import 'package:shell/res/lottie.dart';
 import 'package:app_services/app_services.dart';
 import 'package:shell/widget/app_logo.dart';
 import 'package:shell/widget/app_version_label.dart';
-import 'package:shell/widget/locale_switcher.dart';
 import 'package:shell/widget/theme_switcher_tile.dart';
 import 'package:easy_localization/easy_localization.dart';
 

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:ui_kit/ui_kit.dart' show Skeleton;
+import 'package:ui_kit/ui_kit.dart' show LocaleSwitcher, Skeleton;
 
 import 'package:personal/personal.dart' show PersonalRepository, UserProfile;
 
@@ -19,7 +19,6 @@ import 'package:shell/widget/cubit/personal_drawer_cubit.dart';
 import 'package:shell/widget/account_deletion.dart';
 import 'package:shell/widget/app_version_label.dart';
 import 'package:shell/widget/collection_switch_tile.dart';
-import 'package:shell/widget/locale_switcher.dart';
 import 'package:shell/widget/theme_switcher_tile.dart';
 
 const Duration _kBaseSettleDuration = Duration(milliseconds: 246);

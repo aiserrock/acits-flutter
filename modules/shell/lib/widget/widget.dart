@@ -9,7 +9,6 @@ export 'app_version_label.dart';
 export 'cubit/personal_drawer_cubit.dart';
 export 'cubit/theme_cubit.dart';
 export 'error_stub.dart';
-export 'locale_switcher.dart';
 export 'personal_drawer.dart';
 export 'restart_widget.dart';
 export 'shimmer_network_image.dart';
