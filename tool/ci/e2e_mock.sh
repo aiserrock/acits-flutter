@@ -22,6 +22,8 @@ mkdir -p "$log_dir"
 
 npx --yes @mockoon/cli@9.10.0 start --data mockoon/mockoon.json --port "$port" > "$log_dir/mockoon.log" 2>&1 &
 mock_pid=$!
+# Called by the EXIT trap below.
+# shellcheck disable=SC2329
 finish() {
   # The device log of the run, for a failed scenario that the report does not
   # explain. `timeout` keeps a dead emulator from hanging the script (GNU
@@ -60,8 +62,18 @@ fi
 
 # patrol exits with 0 when it ran no scenario at all (for example when another
 # run holds its ports), so the summary is checked as well as the exit code.
-patrol test "${args[@]}" "$@" 2>&1 | tee "$log_dir/patrol.log"
+rm -f "$log_dir/infra-failure"
+status=0
+patrol test "${args[@]}" "$@" 2>&1 | tee "$log_dir/patrol.log" || status=$?
 if grep -q 'Total: 0$' "$log_dir/patrol.log"; then
   echo "No scenario ran. Is another patrol run using this machine?" >&2
   exit 1
 fi
+# A run that failed with no failed scenario lost the device, not a test: the
+# emulator went offline and the results never came back. CI retries those on a
+# fresh emulator (.github/workflows/e2e.yml) and nothing else.
+if [ "$status" -ne 0 ] && grep -q 'Failed: 0$' "$log_dir/patrol.log"; then
+  echo "The device was lost during the run; no scenario failed." >&2
+  touch "$log_dir/infra-failure"
+fi
+exit "$status"

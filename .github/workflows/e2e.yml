@@ -140,6 +140,28 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: tool/ci/e2e_mock.sh ${{ matrix.shard.targets }}
 
+      # Once more on a new emulator, only when the first one went offline with
+      # no scenario failed (tool/ci/e2e_mock.sh leaves the marker). A failed
+      # scenario is never retried.
+      - name: Run the scenarios again on a fresh emulator
+        if: failure() && hashFiles('build/e2e/infra-failure') != ''
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          # The Automated Test Device image: built for CI, lighter than google_apis.
+          # With google_apis the emulator process died in the middle of the fourth
+          # scenario, twice in a row at the same place.
+          target: aosp_atd
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: tool/ci/e2e_mock.sh ${{ matrix.shard.targets }}
+
       # What the machine looked like when the run ended: a dead emulator leaves no
       # test report, and memory or disk exhaustion is the usual cause.
       - name: Runner diagnostics
