@@ -3,6 +3,7 @@ import 'package:patrol/patrol.dart';
 import 'support/app_boot.dart';
 import 'support/flows.dart';
 import 'support/test_credentials.dart';
+import 'support/semantics_guard.dart';
 
 /// Сценарий 3 — вкладка «Сегодня» грузится нормально.
 ///
@@ -13,6 +14,7 @@ import 'support/test_credentials.dart';
 ///
 /// Запуск: `patrol test --target integration_test/today_tab_test.dart --flavor dev`.
 void main() {
+  ignorePlatformSemanticsToggles();
   final creds = TestCredentials.fromEnv();
 
   patrolTest('today tab loads its data', ($) async {

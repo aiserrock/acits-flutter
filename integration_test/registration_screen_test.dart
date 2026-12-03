@@ -5,6 +5,7 @@ import 'package:patrol/patrol.dart';
 
 import 'support/app_boot.dart';
 import 'support/flows.dart';
+import 'support/semantics_guard.dart';
 
 /// Сценарий 6 — экран регистрации открывается и переключает формы.
 ///
@@ -14,6 +15,7 @@ import 'support/flows.dart';
 ///
 /// Запуск: `tool/ci/e2e_mock.sh --target integration_test/registration_screen_test.dart`.
 void main() {
+  ignorePlatformSemanticsToggles();
   patrolTest('registration opens from login and switches between its two forms', ($) async {
     await bootApp($, freshSession: true);
     await Flows($).waitForLoginScreen();

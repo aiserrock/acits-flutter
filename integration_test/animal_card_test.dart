@@ -6,6 +6,7 @@ import 'package:patrol/patrol.dart';
 import 'support/app_boot.dart';
 import 'support/flows.dart';
 import 'support/test_credentials.dart';
+import 'support/semantics_guard.dart';
 
 /// Сценарий 5 — карточка животного открывается из списка.
 ///
@@ -15,6 +16,7 @@ import 'support/test_credentials.dart';
 ///
 /// Запуск: `tool/ci/e2e_mock.sh --target integration_test/animal_card_test.dart`.
 void main() {
+  ignorePlatformSemanticsToggles();
   final creds = TestCredentials.fromEnv();
   const animalName = String.fromEnvironment('ACITS_TEST_ANIMAL', defaultValue: 'Рекс');
 
