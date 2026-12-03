@@ -663,7 +663,9 @@ jobs:
           path: dist
           run-id: ${{ needs.locate-build.outputs.run_id }}
           github-token: ${{ github.token }}
-      # Release notes are the changelog section of this version, bullets only.
+      # Release notes are the whole changelog section of this version. The
+      # script fails when the version has no section. Notes go through a file:
+      # the 2.0.0 section is about 20 KB of text.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -671,13 +673,5 @@ jobs:
           VERSION: ${{ needs.locate-build.outputs.version }}
         run: |
           set -euo pipefail
-          notes="$(awk -v ver="$VERSION" '
-            $0 ~ "^## \\[" ver "([+ ]|\\])" { found=1; next }
-            found && /^## \[/ { exit }
-            found && /^- / { print }
-          ' CHANGELOG.md)"
-          if [ -z "$notes" ]; then
-            echo "No CHANGELOG.md section found for $VERSION" >&2
-            exit 1
-          fi
-          gh release create "$TAG" dist/acits-prod.apk --title "$TAG" --notes "$notes"
+          tool/release/changelog_section.sh "$VERSION" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$TAG" dist/acits-prod.apk --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
