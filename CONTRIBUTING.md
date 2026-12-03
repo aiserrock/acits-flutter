@@ -318,7 +318,7 @@ To add a string:
   fvm flutter test --name "description substring"
   ```
 
-- **Coverage**: `fvm dart run melos run test:coverage` runs the same tests with line coverage across the app and every package, writes `coverage/lcov.info` and prints a per-package table. Generated code is excluded. CI publishes the table in the Test job summary and keeps the report as the `coverage` artifact; there is no threshold.
+- **Coverage**: `fvm dart run melos run test:coverage` runs the same tests with line coverage across the app and every package, writes `coverage/lcov.info` and prints a per-package table. Generated code is excluded. The run fails when the total drops under the floor set in `tool/ci/gate.sh` (`COVERAGE_MIN`, a few points under the current total); raise the floor when coverage grows. CI publishes the table in the Test job summary and keeps the report as the `coverage` artifact; there is no threshold.
 - **Widget keys used by tests** are constants declared next to the screens (`AuthTestKeys` in `auth`, `AnimalDetailTestKeys` in `shell`), shared by widget tests and the Patrol flows. Do not type the same key string in a test.
 
 - **End-to-end tests** use **Patrol** (`integration_test/`, configured in the `patrol:` block of `pubspec.yaml`):

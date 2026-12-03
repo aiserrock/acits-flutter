@@ -50,6 +50,7 @@ jobs:
               --target integration_test/auth_login_test.dart
               --target integration_test/auth_reauth_test.dart
               --target integration_test/registration_screen_test.dart
+              --target integration_test/locale_switch_test.dart
           - name: tabs
             targets: >-
               --target integration_test/today_tab_test.dart

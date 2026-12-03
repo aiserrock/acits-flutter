@@ -74,6 +74,20 @@ void main(List<String> args) {
   table.writeln('| **Total** | $totalFound | $totalCovered | ${percent(totalCovered, totalFound)} |');
   File(args[1]).writeAsStringSync(table.toString());
   stdout.write(table);
+
+  // A floor, not a target: COVERAGE_MIN is set a little under the current
+  // total, so the gate only fails when coverage drops by a real margin.
+  final floor = double.tryParse(Platform.environment['COVERAGE_MIN'] ?? '');
+  if (floor != null) {
+    final total = totalFound == 0 ? 0.0 : 100 * totalCovered / totalFound;
+    if (total < floor) {
+      stderr.writeln(
+        'Line coverage ${total.toStringAsFixed(1)} % is below the floor of ${floor.toStringAsFixed(1)} % '
+        '(COVERAGE_MIN in tool/ci/gate.sh).',
+      );
+      exitCode = 1;
+    }
+  }
 }
 
 /// `modules/base/util/lib/x.dart` -> `modules/base/util`, `lib/x.dart` -> `(app)`.

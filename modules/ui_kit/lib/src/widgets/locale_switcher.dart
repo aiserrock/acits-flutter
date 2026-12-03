@@ -44,6 +44,9 @@ class LocaleSwitcher extends StatelessWidget {
   /// Размер флага в пикселях (без учёта рамки/паддинга).
   final double size;
 
+  /// Key of the flag button of [locale], for tests: the buttons carry no text.
+  static Key keyFor(AppLocale locale) => ValueKey('localeSwitcher.${locale.name}');
+
   @override
   Widget build(BuildContext context) {
     final current = AppLocale.fromLanguageCode(context.locale.languageCode);
@@ -51,7 +54,13 @@ class LocaleSwitcher extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final item in AppLocale.values) ...[
-          _FlagButton(item: item, size: size, selected: item == current, onTap: () => context.setLocale(item.locale)),
+          _FlagButton(
+            key: LocaleSwitcher.keyFor(item),
+            item: item,
+            size: size,
+            selected: item == current,
+            onTap: () => context.setLocale(item.locale),
+          ),
           if (item != AppLocale.values.last) const SizedBox(width: 8.0),
         ],
       ],
@@ -60,7 +69,7 @@ class LocaleSwitcher extends StatelessWidget {
 }
 
 class _FlagButton extends StatelessWidget {
-  const _FlagButton({required this.item, required this.size, required this.selected, required this.onTap});
+  const _FlagButton({required this.item, required this.size, required this.selected, required this.onTap, super.key});
 
   final AppLocale item;
   final double size;
