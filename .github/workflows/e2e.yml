@@ -56,11 +56,15 @@ jobs:
               --target integration_test/animals_tab_test.dart
               --target integration_test/animal_card_test.dart
               --target integration_test/comment_edit_test.dart
-          - name: forms
-            targets: >-
-              --target integration_test/prescription_add_test.dart
-              --target integration_test/photo_edit_test.dart
-              --target integration_test/pdf_view_test.dart
+          # The heaviest screens (system pickers, the image editor, the PDF
+          # renderer) get an emulator each: with two of them in one shard the
+          # emulator went offline in the photo editor.
+          - name: prescription
+            targets: --target integration_test/prescription_add_test.dart
+          - name: photo
+            targets: --target integration_test/photo_edit_test.dart
+          - name: pdf
+            targets: --target integration_test/pdf_view_test.dart
     env:
       # GitHub-hosted emulators are x86_64; the app ships ARM only (see the
       # abiFilters in android/app/build.gradle).
