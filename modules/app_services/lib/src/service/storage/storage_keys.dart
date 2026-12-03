@@ -10,7 +10,7 @@
 /// - removing a key (or changing its encoding) requires a migration step in
 ///   `storage_migrations.dart`, plus a bump of `currentStorageSchema`.
 ///
-/// `test/unit/service/storage_keys_test.dart` pins each literal below, so a
+/// `modules/app_services/test/storage_keys_test.dart` pins each literal below, so a
 /// rename fails CI. See `doc/storage.md` for the full table.
 abstract final class StorageKeys {
   // ── Secure storage (Keychain / Android Keystore) ──────────────────────────
