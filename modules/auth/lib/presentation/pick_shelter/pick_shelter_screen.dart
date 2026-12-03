@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:core/domain.dart';
 import 'package:localization/localization.dart';
@@ -63,7 +64,7 @@ class _PickShelterViewState extends State<_PickShelterView> {
     super.didChangeDependencies();
     if (_autoSelectTriggered) return;
     _autoSelectTriggered = true;
-    _autoSelectSingle();
+    unawaited(_autoSelectSingle());
   }
 
   @override

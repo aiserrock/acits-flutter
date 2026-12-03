@@ -42,9 +42,11 @@ class DebugDevService implements DebugService {
   void openDebugScreen() {
     final navigator = getIt<GlobalKey<NavigatorState>>();
     hideDebugButton();
-    navigator.currentState
-        ?.push(MaterialPageRoute<void>(builder: (_) => const DebugScreen()))
-        .whenComplete(showDebugButton);
+    unawaited(
+      navigator.currentState
+          ?.push(MaterialPageRoute<void>(builder: (_) => const DebugScreen()))
+          .whenComplete(showDebugButton),
+    );
   }
 
   set proxyUrl(String? proxyUrl) {

@@ -50,7 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    _blocSub?.cancel();
+    unawaited(_blocSub?.cancel());
     _controller
       ..removeListener(_pageScrollListen)
       ..dispose();

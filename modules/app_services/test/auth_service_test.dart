@@ -163,6 +163,29 @@ void main() {
     });
   });
 
+  group('storing the refresh token', () {
+    test('a failed write to secure storage is not an unhandled error and the session still works', () async {
+      when(() => authRepo.setRefresh(any())).thenAnswer((_) async => throw StateError('keystore unavailable'));
+      when(() => api.login('u', 'p')).thenAnswer((_) async => const TokenPairDto(access: 'a', refresh: 'r'));
+
+      final result = await service.login('u', 'p');
+      // Let the background write fail; an unhandled async error would fail the test.
+      await Future<void>.delayed(Duration.zero);
+
+      expect(result.isOk, isTrue);
+      expect(service.access, 'a');
+    });
+
+    test('a failed delete on logout is not an unhandled error', () async {
+      when(() => authRepo.clearRefresh()).thenAnswer((_) async => throw StateError('keystore unavailable'));
+
+      service.logout();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(navigator.went, [Routes.login]);
+    });
+  });
+
   group('getShelterList', () {
     test('maps ShelterShortDto list to Shelter entities and caches them', () async {
       when(

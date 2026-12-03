@@ -23,7 +23,7 @@ class CommentListCubit extends Cubit<CommentListState> {
   }) : _repository = repository,
        super(const CommentListState()) {
     _createCommentSub = onCreateCommentStream?.listen(_onCreateComment);
-    _init();
+    unawaited(_init());
   }
 
   final CommentsRepository _repository;
@@ -130,7 +130,7 @@ class CommentListCubit extends Cubit<CommentListState> {
 
   @override
   Future<void> close() {
-    _createCommentSub?.cancel();
+    unawaited(_createCommentSub?.cancel());
     return super.close();
   }
 }

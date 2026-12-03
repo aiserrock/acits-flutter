@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:injectable/injectable.dart';
 import 'package:observability/observability.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,11 +22,13 @@ class PreferenceStorage implements CollectionPreferenceStore {
   /// SharedPreferences (а не secure storage).
   int? get currentShelterId => _sp.getInt(_currentShelterKey);
 
+  // SharedPreferences обновляет значение в памяти сразу, поэтому чтение после
+  // записи согласовано; на диск запись уходит в фоне.
   set currentShelterId(int? id) {
     if (id == null) {
-      _sp.remove(_currentShelterKey);
+      unawaited(_sp.remove(_currentShelterKey));
     } else {
-      _sp.setInt(_currentShelterKey, id);
+      unawaited(_sp.setInt(_currentShelterKey, id));
     }
   }
 

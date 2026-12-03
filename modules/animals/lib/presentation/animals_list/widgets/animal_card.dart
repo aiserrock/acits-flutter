@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:localization/localization.dart';
@@ -73,7 +74,7 @@ class AnimalCardWidget extends StatelessWidget {
                   child: Icon(Icons.more_vert, color: Theme.of(context).colorScheme.primary),
                   onPressed: () {
                     final SlidableController? controller = Slidable.of(context);
-                    controller?.openEndActionPane();
+                    unawaited(controller?.openEndActionPane());
                   },
                 ),
               CupertinoButton(

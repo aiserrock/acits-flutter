@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:di/di.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,9 +24,9 @@ class DebugPreferenceStorage {
 
   set proxy(String? proxyUrl) {
     if (proxyUrl != null) {
-      _sp.setString(_proxyKey, proxyUrl);
+      unawaited(_sp.setString(_proxyKey, proxyUrl));
     } else {
-      _sp.remove(_proxyKey);
+      unawaited(_sp.remove(_proxyKey));
     }
   }
 
@@ -38,9 +39,9 @@ class DebugPreferenceStorage {
 
   set baseUrl(String? baseUrl) {
     if (baseUrl != null) {
-      _sp.setString(_baseUrl, baseUrl);
+      unawaited(_sp.setString(_baseUrl, baseUrl));
     } else {
-      _sp.remove(_baseUrl);
+      unawaited(_sp.remove(_baseUrl));
     }
   }
 
@@ -50,9 +51,9 @@ class DebugPreferenceStorage {
   /// выбран ли сейчас контур Custom).
   set customUrl(String? url) {
     if (url != null) {
-      _sp.setString(_customUrlKey, url);
+      unawaited(_sp.setString(_customUrlKey, url));
     } else {
-      _sp.remove(_customUrlKey);
+      unawaited(_sp.remove(_customUrlKey));
     }
   }
 

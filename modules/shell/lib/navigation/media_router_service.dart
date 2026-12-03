@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:animals/animals.dart' show AnimalSpecies;
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
@@ -23,7 +24,7 @@ class MediaRouterServiceImpl implements MediaRouterService {
 
   @override
   void openDocViewer(DocKind kind, int id, {String? title, String? fileName}) {
-    _router.push(AppRoutes.docViewerPath(kind, id, title: title, fileName: fileName));
+    unawaited(_router.push(AppRoutes.docViewerPath(kind, id, title: title, fileName: fileName)));
   }
 
   @override

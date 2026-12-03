@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:animals/animals.dart';
 import 'package:app_services/app_services.dart';
 import 'package:shell/shell.dart';
@@ -192,7 +193,7 @@ class _UIKitCard extends StatelessWidget {
                   // токеном подставляйте из тестового письма — живые токены в
                   // репозитории не храним.
                   const link = 'https://stage.app.acits.ru/api/v1/users/verify-email/<uidb64>/<sidb64>/<token>/';
-                  context.push('${AppRoutes.emailConfirmation}?link=${Uri.encodeComponent(link)}');
+                  unawaited(context.push('${AppRoutes.emailConfirmation}?link=${Uri.encodeComponent(link)}'));
                 },
                 child: Text('Email confirm'.toUpperCase()),
               ),
@@ -342,14 +343,14 @@ class _ConnectionCardState extends State<_ConnectionCard> {
     Navigator.of(context).pop();
     // Смена контура/custom-URL — заставка «Применение…» + рестарт дерева.
     // (Клиенты пересоздаются из свежего baseUrl — этого достаточно.)
-    _debug.reloadApp();
+    unawaited(_debug.reloadApp());
   }
 
   void _reset(BuildContext context) {
     Navigator.of(context).pop();
     _debug.domainUrl = null;
     _debug.customUrl = null;
-    _debug.reloadApp();
+    unawaited(_debug.reloadApp());
   }
 }
 

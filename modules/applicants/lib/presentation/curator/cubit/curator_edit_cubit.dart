@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:core/domain.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,7 +14,7 @@ const _emptyCurator = Curator(firstName: '', lastName: '', phoneNumber: '', addr
 /// [StaffRepository] (Result, без DTO). UI-контроллеры остаются в виджете.
 class CuratorEditCubit extends Cubit<DataState<Curator>> {
   CuratorEditCubit(this._repository, {this.curatorId}) : super(const DataState.content(_emptyCurator)) {
-    _init();
+    unawaited(_init());
   }
 
   final StaffRepository _repository;

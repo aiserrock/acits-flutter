@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:core/domain.dart' show Shelter;
 import 'package:auth/auth.dart';
 import 'package:flutter/widgets.dart';
@@ -32,7 +33,7 @@ class AuthRouterServiceImpl implements AuthRouterService {
 
   @override
   void toPickShelter({required List<Shelter> shelterList, required bool autoSelectSingle}) {
-    _router.push(AppRoutes.pickShelterPath(autoSelectSingle: autoSelectSingle), extra: shelterList);
+    unawaited(_router.push(AppRoutes.pickShelterPath(autoSelectSingle: autoSelectSingle), extra: shelterList));
   }
 
   @override
@@ -69,9 +70,8 @@ class SplashNavigatorImpl implements SplashNavigator {
 
   @override
   void toPickShelterAndReveal({required List<Shelter> shelterList, required bool autoSelectSingle}) {
-    _router
-      ..go(AppRoutes.login)
-      ..push(AppRoutes.pickShelterPath(autoSelectSingle: autoSelectSingle), extra: shelterList);
+    _router.go(AppRoutes.login);
+    unawaited(_router.push(AppRoutes.pickShelterPath(autoSelectSingle: autoSelectSingle), extra: shelterList));
     _revealAfterFrame();
   }
 

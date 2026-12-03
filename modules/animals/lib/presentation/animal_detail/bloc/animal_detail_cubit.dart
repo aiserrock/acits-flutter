@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,7 +10,7 @@ import 'package:animals/domain/domain.dart';
 /// граница strangler-миграции.
 class AnimalDetailCubit extends Cubit<DataState<Animal>> {
   AnimalDetailCubit(this._repository, this._shelterProvider, {required this.id}) : super(const DataState.loading()) {
-    loadAnimal();
+    unawaited(loadAnimal());
   }
 
   final AnimalRepository _repository;

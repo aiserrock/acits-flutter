@@ -17,7 +17,7 @@ const _searchBouncePeriod = Duration(milliseconds: 1000);
 class SearchSpecCubit extends Cubit<SearchSpecState> {
   SearchSpecCubit(this._repository, this._shelterProvider, {this.parentId, this.parentLevel = 0})
     : super(const SearchSpecState()) {
-    loadData(searchRequest: null, resetOffset: true);
+    unawaited(loadData(searchRequest: null, resetOffset: true));
   }
 
   final AnimalRepository _repository;
@@ -37,7 +37,7 @@ class SearchSpecCubit extends Cubit<SearchSpecState> {
   void onSearchChanged(String query) {
     _bounceTimer?.cancel();
     if (query.isEmpty) {
-      loadData(searchRequest: null, resetOffset: true);
+      unawaited(loadData(searchRequest: null, resetOffset: true));
       return;
     }
     _bounceTimer = Timer(_searchBouncePeriod, () => loadData(searchRequest: query, resetOffset: true));
@@ -46,7 +46,7 @@ class SearchSpecCubit extends Cubit<SearchSpecState> {
   /// Догрузить следующую страницу, если сейчас нет активной загрузки.
   void loadMore(String query) {
     if (state.data.isLoading || state.isPaging) return;
-    loadData(searchRequest: query.isNotEmpty ? query : null);
+    unawaited(loadData(searchRequest: query.isNotEmpty ? query : null));
   }
 
   /// Загрузить данные списка видов.

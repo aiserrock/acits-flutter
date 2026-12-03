@@ -17,7 +17,7 @@ class CalendarCubit extends Cubit<CalendarState> {
   CalendarCubit(this._repository, {DateTime Function() clock = DateTime.now})
     : _clock = clock,
       super(CalendarState.initial(clock())) {
-    load();
+    unawaited(load());
   }
 
   final PrescriptionRepository _repository;

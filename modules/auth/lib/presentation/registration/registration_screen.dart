@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:core/domain.dart' show Shelter;
 import 'package:util/util.dart' show Failure, NoInternet, ServerFailure, Timeout;
 import 'package:ui_kit/ui_kit.dart';
@@ -63,7 +64,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _forms.disposeControllers();
-    _cubit.close();
+    unawaited(_cubit.close());
     super.dispose();
   }
 
@@ -469,7 +470,7 @@ class _RegistrationPersonalDataState extends State<RegistrationPersonalData> {
   void _onPrivateTermsPressed() {
     // url_launcher вместо flutter_web_browser (нет web-поддержки). На web
     // открывает новую вкладку, на мобильных — внешний браузер.
-    launchUrl(Uri.parse(_termsUrl), mode: LaunchMode.externalApplication);
+    unawaited(launchUrl(Uri.parse(_termsUrl), mode: LaunchMode.externalApplication));
   }
 }
 

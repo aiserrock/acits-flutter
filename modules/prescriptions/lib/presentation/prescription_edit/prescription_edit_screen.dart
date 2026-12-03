@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:util/util.dart';
@@ -108,9 +109,11 @@ class _PrescriptionEditViewState extends State<_PrescriptionEditView> with Ticke
 
     // Синхронизируем комментарий с загруженным назначением (режим правки).
     if (_cubit.isEdit) {
-      _cubit.setEditedState(onComment: (comment) => commentContoroller.text = comment).then((tabIndex) {
-        if (tabIndex != null && mounted) tabController.animateTo(tabIndex);
-      });
+      unawaited(
+        _cubit.setEditedState(onComment: (comment) => commentContoroller.text = comment).then((tabIndex) {
+          if (tabIndex != null && mounted) tabController.animateTo(tabIndex);
+        }),
+      );
     }
   }
 

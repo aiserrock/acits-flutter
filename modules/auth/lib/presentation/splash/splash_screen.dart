@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:ui_kit/ui_kit.dart' show AppTheme;
 import 'dart:math';
@@ -100,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _continueWithoutUpdate() {
     setState(() => _gate = null);
-    _route();
+    unawaited(_route());
   }
 
   Future<void> _retryGate() async {

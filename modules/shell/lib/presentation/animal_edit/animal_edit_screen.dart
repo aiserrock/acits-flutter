@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:animals/animals.dart';
@@ -242,7 +243,7 @@ class _AnimalEditViewState extends State<_AnimalEditView> {
       _pageController.nextPage(duration: kTabScrollDuration, curve: Curves.linear);
       final mode = context.read<AnimalEditCubit>().state.valueOrNull?.mode;
       if (_isLastPage && !_isUploadProgress && mode != AnimalEditMode.success) {
-        _onSubmit();
+        unawaited(_onSubmit());
       }
     }
   }

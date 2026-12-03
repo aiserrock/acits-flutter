@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:util/util.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,7 +14,7 @@ import 'package:prescriptions/presentation/animal_prescriptions/animal_prescript
 /// модуля).
 class AnimalPrescriptionsCubit extends Cubit<AnimalPrescriptionsState> {
   AnimalPrescriptionsCubit(this._repository, {required this.animalId}) : super(const AnimalPrescriptionsState()) {
-    reloadPrescriptions();
+    unawaited(reloadPrescriptions());
   }
 
   final PrescriptionRepository _repository;
@@ -23,7 +24,7 @@ class AnimalPrescriptionsCubit extends Cubit<AnimalPrescriptionsState> {
   void togglePrescriptionActive(bool isActive) {
     if (state.prescriptionActive == isActive) return;
     safeEmit(state.copyWith(prescriptionActive: isActive));
-    reloadPrescriptions();
+    unawaited(reloadPrescriptions());
   }
 
   /// Загрузить список назначений с учётом текущего фильтра.

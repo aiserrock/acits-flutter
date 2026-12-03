@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -29,10 +30,12 @@ final class ObservabilitySetup {
   void installErrorHooks() {
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
-      reporter.recordError(details.exception, details.stack, reason: details.context?.toDescription(), fatal: true);
+      unawaited(
+        reporter.recordError(details.exception, details.stack, reason: details.context?.toDescription(), fatal: true),
+      );
     };
     PlatformDispatcher.instance.onError = (error, stack) {
-      reporter.recordError(error, stack, fatal: true);
+      unawaited(reporter.recordError(error, stack, fatal: true));
       return true;
     };
   }
@@ -81,7 +84,7 @@ final class ObservabilitySetup {
   List<NavigatorObserver> navigatorObservers() => [
     ScreenTrackingObserver((screen) {
       reporter.breadcrumb('screen $screen');
-      if (_firebaseReady) FirebaseAnalytics.instance.logScreenView(screenName: screen);
+      if (_firebaseReady) unawaited(FirebaseAnalytics.instance.logScreenView(screenName: screen));
     }),
   ];
 

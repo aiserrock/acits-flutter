@@ -51,6 +51,7 @@ linter:
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
     no_logic_in_create_state: false
     unawaited_futures: true
+    discarded_futures: true
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

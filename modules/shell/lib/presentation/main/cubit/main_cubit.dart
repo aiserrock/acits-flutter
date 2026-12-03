@@ -17,7 +17,7 @@ const _searchDebounce = Duration(milliseconds: 300);
 /// остаются во [StatefulWidget] экрана.
 class MainCubit extends Cubit<MainState> {
   MainCubit(this._repository) : super(MainState()) {
-    loadExecutions();
+    unawaited(loadExecutions());
   }
 
   final PrescriptionRepository _repository;
@@ -65,7 +65,7 @@ class MainCubit extends Cubit<MainState> {
     if (!nextActive && state.searchRequest.isNotEmpty) {
       _searchDebounceTimer?.cancel();
       safeEmit(state.copyWith(isSearchActive: false, searchRequest: ''));
-      loadExecutions();
+      unawaited(loadExecutions());
       return;
     }
     safeEmit(state.copyWith(isSearchActive: nextActive));
@@ -77,7 +77,7 @@ class MainCubit extends Cubit<MainState> {
     _searchDebounceTimer = Timer(_searchDebounce, () {
       if (query == state.searchRequest) return;
       safeEmit(state.copyWith(searchRequest: query));
-      loadExecutions();
+      unawaited(loadExecutions());
     });
   }
 
@@ -88,7 +88,7 @@ class MainCubit extends Cubit<MainState> {
     if (preset == state.activeSort) return;
     _searchDebounceTimer?.cancel();
     safeEmit(state.copyWith(activeSort: preset));
-    loadExecutions();
+    unawaited(loadExecutions());
   }
 
   @override

@@ -18,7 +18,7 @@ const _searchDebounce = Duration(milliseconds: 300);
 /// [StatefulWidget] экрана.
 class AnimalsCubit extends Cubit<AnimalsState> {
   AnimalsCubit(this._repository, this._shelterProvider) : super(AnimalsState()) {
-    loadAnimalList(needResetOffset: true);
+    unawaited(loadAnimalList(needResetOffset: true));
   }
 
   final AnimalRepository _repository;
@@ -52,7 +52,7 @@ class AnimalsCubit extends Cubit<AnimalsState> {
     if (!nextActive && state.searchRequest.isNotEmpty) {
       _searchDebounceTimer?.cancel();
       _safeEmit(state.copyWith(isSearchActive: false, searchRequest: ''));
-      loadAnimalList(needResetOffset: true);
+      unawaited(loadAnimalList(needResetOffset: true));
       return;
     }
     _safeEmit(state.copyWith(isSearchActive: nextActive));
@@ -65,7 +65,7 @@ class AnimalsCubit extends Cubit<AnimalsState> {
     _searchDebounceTimer = Timer(_searchDebounce, () {
       if (query == state.searchRequest) return;
       _safeEmit(state.copyWith(searchRequest: query));
-      loadAnimalList(needResetOffset: true);
+      unawaited(loadAnimalList(needResetOffset: true));
     });
   }
 
@@ -76,7 +76,7 @@ class AnimalsCubit extends Cubit<AnimalsState> {
     if (preset == state.activeSort) return;
     _searchDebounceTimer?.cancel();
     _safeEmit(state.copyWith(activeSort: preset));
-    loadAnimalList(needResetOffset: true);
+    unawaited(loadAnimalList(needResetOffset: true));
   }
 
   @override
@@ -97,7 +97,7 @@ class AnimalsCubit extends Cubit<AnimalsState> {
   void loadNextPage() {
     if (_isPageLoading || _reachedEnd || state.data.isLoading) return;
     _safeEmit(state.copyWith(page: const DataState.loading()));
-    loadAnimalList();
+    unawaited(loadAnimalList());
   }
 
   /// Загрузить список животных.

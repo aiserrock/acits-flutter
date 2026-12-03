@@ -115,7 +115,7 @@ void main() {
     final cubit = AnimalsCubit(repo, shelter);
     addTearDown(() {
       if (!completer.isCompleted) completer.complete(const Ok(<AnimalListItem>[]));
-      cubit.close();
+      unawaited(cubit.close());
     });
 
     await tester.pumpWidget(_wrap(cubit));

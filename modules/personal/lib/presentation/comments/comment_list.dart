@@ -180,7 +180,7 @@ class _CommentListViewState extends State<_CommentListView> {
         LocaleKeys.commonDelete.tr(),
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.error),
       ): () {
-        _deleteComment(context, comment);
+        unawaited(_deleteComment(context, comment));
         Navigator.of(context).pop();
       },
     });
@@ -199,7 +199,7 @@ class _CommentListViewState extends State<_CommentListView> {
   void _onScroll() {
     if (_scrollController.hasClients &&
         _scrollController.position.pixels >= _scrollController.position.maxScrollExtent) {
-      context.read<CommentListCubit>().loadNextPage();
+      unawaited(context.read<CommentListCubit>().loadNextPage());
     }
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'error_reporter.dart';
@@ -66,7 +67,7 @@ final class SentryErrorReporter implements ErrorReporter {
       stackTrace: stackTrace,
       withScope: (scope) {
         scope.level = fatal ? SentryLevel.fatal : SentryLevel.error;
-        if (reason != null) scope.setTag('reason', Scrubber.text(reason));
+        if (reason != null) unawaited(scope.setTag('reason', Scrubber.text(reason)));
       },
     );
   }
@@ -74,7 +75,7 @@ final class SentryErrorReporter implements ErrorReporter {
   @override
   void breadcrumb(String message) {
     if (!Sentry.isEnabled) return;
-    Sentry.addBreadcrumb(Breadcrumb(message: Scrubber.text(message)));
+    unawaited(Sentry.addBreadcrumb(Breadcrumb(message: Scrubber.text(message))));
   }
 
   @override
