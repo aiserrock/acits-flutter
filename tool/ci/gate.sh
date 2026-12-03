@@ -80,6 +80,8 @@ coverage() {
   mv coverage/merged.info coverage/lcov.info
 }
 
+goldens() { (cd modules/ui_kit && "${FLUTTER[@]}" test --tags golden "$@"); }
+
 case "${1:-}" in
   format) format ;;
   format-check) format_check ;;
