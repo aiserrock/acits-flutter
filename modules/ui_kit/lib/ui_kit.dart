@@ -33,3 +33,4 @@ export 'src/widgets/success_holder.dart';
 export 'src/widgets/action_bs.dart';
 export 'src/widgets/error_stub.dart';
 export 'src/widgets/app_logo.dart';
+export 'src/widgets/locale_switcher.dart';
