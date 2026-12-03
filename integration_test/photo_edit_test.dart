@@ -43,7 +43,9 @@ void main() {
     await $(Icons.done).waitUntilVisible(timeout: _wait);
     await $(Icons.done).first.tap();
 
-    await $(LocaleKeys.galleryChoosePhotos.tr()).waitUntilVisible(timeout: _wait);
+    // «Готово» перекодирует фото целиком. На CI-эмуляторе без GPU это заняло
+    // больше 40 секунд, поэтому этот шаг ждёт дольше остальных.
+    await $(LocaleKeys.galleryChoosePhotos.tr()).waitUntilVisible(timeout: const Duration(minutes: 3));
     expect($(edit), findsWidgets);
   });
 }
