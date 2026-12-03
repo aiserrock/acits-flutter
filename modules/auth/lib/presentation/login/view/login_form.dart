@@ -236,6 +236,10 @@ class _SubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The widget is const and its label comes from `tr()`, which does not
+    // subscribe to anything: without this read the button kept the previous
+    // language after the switcher on this very screen changed it.
+    context.locale;
     return BlocBuilder<LoginBloc, LoginState>(
       buildWhen: (previous, current) => previous.status != current.status,
       builder: (_, state) {

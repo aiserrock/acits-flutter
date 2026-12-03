@@ -175,7 +175,8 @@ jobs:
         run: flutter pub get
 
       # Same tests as `melos run test`, with line coverage collected on the way
-      # (`melos run test:coverage`), then the goldens (rendered on Linux).
+      # (`melos run test:coverage`), then the goldens (rendered on Linux). The
+      # step fails when total coverage drops under the floor in tool/ci/gate.sh.
       # Coverage is reported in the job summary and kept as an artifact; there
       # is no threshold, so it never fails the job by itself.
       - name: Run tests with coverage

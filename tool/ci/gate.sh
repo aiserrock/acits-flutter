@@ -7,7 +7,8 @@
 #   tool/ci/gate.sh analyze       # strict analysis + package layering + Flutter version pins
 #   tool/ci/gate.sh test          # unit/widget tests, goldens excluded
 #   tool/ci/gate.sh coverage      # the same tests with line coverage: writes
-#                                 # coverage/lcov.info and prints a per-package table
+#                                 # coverage/lcov.info, prints a per-package table and
+#                                 # fails under the floor (COVERAGE_MIN, default 36)
 #   tool/ci/gate.sh goldens       # golden tests only (Linux renders them)
 #   tool/ci/gate.sh all           # format-check + analyze + test
 #
@@ -78,9 +79,14 @@ coverage() {
 
   # The root app's own report is one of the inputs and sits where the merged
   # one goes, so the merge writes next to it and then replaces it.
-  "${DART[@]}" run tool/ci/merge_coverage.dart coverage/merged.info coverage/summary.md \
-    . packages/* modules/* modules/base/*
+  # The floor sits a few points under the measured total (39.4 % on 2026-12-03):
+  # it fails the gate on a real drop, not on a file added without tests. Raise it
+  # as coverage grows; it never goes down. The report is kept either way.
+  local status=0
+  COVERAGE_MIN="${COVERAGE_MIN:-36}" "${DART[@]}" run tool/ci/merge_coverage.dart \
+    coverage/merged.info coverage/summary.md . packages/* modules/* modules/base/* || status=$?
   mv coverage/merged.info coverage/lcov.info
+  return "$status"
 }
 
 goldens() { (cd modules/ui_kit && "${FLUTTER[@]}" test --tags golden "$@"); }
