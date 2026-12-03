@@ -25,7 +25,7 @@ fi
 # Hand-written Dart files. Generated code is excluded: its formatting follows
 # the generator version and is not maintained by hand.
 dart_sources() {
-  find lib test modules tool -name '*.dart' \
+  find lib test integration_test modules tool -name '*.dart' \
     ! -name '*.g.dart' \
     ! -name '*.config.dart' \
     ! -name '*.swagger.dart' \
