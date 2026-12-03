@@ -1,5 +1,7 @@
 [English](../../CONTRIBUTING.md) · [中文](../zh/CONTRIBUTING.md) · [हिन्दी](../hi/CONTRIBUTING.md) · [Español](../es/CONTRIBUTING.md) · **Français** · [العربية](../ar/CONTRIBUTING.md) · [Русский](../ru/CONTRIBUTING.md)
 
+> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
+
 # Contribuer à acits_flutter
 
 Merci de l'intérêt que vous portez à contribuer à **acits_flutter** — le client mobile Flutter pour [acits.ru](https://acits.ru), un logiciel libre et open-source pour le suivi des animaux au sein d'un refuge animalier.
@@ -160,10 +162,10 @@ docs: update contributing guide for FVM 3.50
 
 ## Normes de codage
 
-- **La longueur de ligne est de 100** (et non 80, la valeur par défaut de Dart). Formatez chaque modification :
+- **La longueur de ligne est de 120** (et non 80, la valeur par défaut de Dart). Formatez chaque modification :
 
   ```bash
-  fvm dart format -l 100 lib test
+  fvm dart format -l 120 lib test
   ```
 
 - **La gestion d'état utilise des Cubits `flutter_bloc`** avec un `DataState<T>` scellé (`lib/util/data_state.dart`) rendu via `DataStateBuilder`. Les Cubits émettent via `safeEmit` (`lib/util/bloc_ext.dart`) pour éviter d'émettre après fermeture. Les formulaires utilisent `formz` ; les modèles utilisent `equatable`.
@@ -254,7 +256,7 @@ Les nouvelles fonctionnalités doivent être accompagnées de tests. Les correct
 
 Avant d'ouvrir une pull request, vérifiez chacun des points suivants :
 
-- [ ] Le code est formaté : `fvm dart format -l 100 lib test`.
+- [ ] Le code est formaté : `fvm dart format -l 120 lib test`.
 - [ ] L'analyse statique est propre : `fvm flutter analyze`.
 - [ ] Tous les tests passent : `fvm flutter test`.
 - [ ] Le code généré est régénéré si une annotation `@injectable` / `@JsonSerializable` / Chopper a été modifiée : `fvm dart run build_runner build --delete-conflicting-outputs`.

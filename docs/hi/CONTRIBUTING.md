@@ -1,5 +1,7 @@
 [English](../../CONTRIBUTING.md) · [中文](../zh/CONTRIBUTING.md) · **हिन्दी** · [Español](../es/CONTRIBUTING.md) · [Français](../fr/CONTRIBUTING.md) · [العربية](../ar/CONTRIBUTING.md) · [Русский](../ru/CONTRIBUTING.md)
 
+> **Note:** this translation predates the move to a multi-package workspace and is out of date in its "Conventions" and "Project structure" sections (it still describes Chopper, `lib/service/` and a single `lib/` tree). The setup commands and the formatter line length below are current. For architecture and conventions follow the [English guide](../../CONTRIBUTING.md).
+
 # acits_flutter में योगदान देना
 
 **acits_flutter** में योगदान देने में आपकी रुचि के लिए धन्यवाद — यह [acits.ru](https://acits.ru) के लिए Flutter मोबाइल क्लाइंट है, जो पशु आश्रय स्थलों के अंदर जानवरों को ट्रैक करने के लिए एक निःशुल्क और ओपन-सोर्स सॉफ़्टवेयर है।
@@ -160,10 +162,10 @@ docs: update contributing guide for FVM 3.50
 
 ## कोडिंग मानक
 
-- **लाइन की लंबाई 100** है (Dart के डिफ़ॉल्ट 80 के बजाय)। हर परिवर्तन को फ़ॉर्मेट करें:
+- **लाइन की लंबाई 120** है (Dart के डिफ़ॉल्ट 80 के बजाय)। हर परिवर्तन को फ़ॉर्मेट करें:
 
   ```bash
-  fvm dart format -l 100 lib test
+  fvm dart format -l 120 lib test
   ```
 
 - **स्टेट मैनेजमेंट `flutter_bloc` Cubits** का उपयोग करता है, साथ ही एक sealed `DataState<T>` (`lib/util/data_state.dart`) जिसे `DataStateBuilder` के माध्यम से रेंडर किया जाता है। Cubits `safeEmit` (`lib/util/bloc_ext.dart`) के माध्यम से emit करते हैं ताकि close के बाद emit न हो। फ़ॉर्म इनपुट्स के लिए `formz` इस्तेमाल होता है; मॉडल्स के लिए `equatable`।
@@ -254,7 +256,7 @@ UI में **कोई हार्डकोडेड यूज़र-फे�
 
 पुल रिक्वेस्ट खोलने से पहले, नीचे दिए गए हर आइटम की पुष्टि करें:
 
-- [ ] कोड फ़ॉर्मेट किया गया है: `fvm dart format -l 100 lib test`.
+- [ ] कोड फ़ॉर्मेट किया गया है: `fvm dart format -l 120 lib test`.
 - [ ] स्टैटिक एनालिसिस साफ़ है: `fvm flutter analyze`.
 - [ ] सभी टेस्ट पास होते हैं: `fvm flutter test`.
 - [ ] यदि किसी `@injectable` / `@JsonSerializable` / Chopper एनोटेशन में परिवर्तन हुआ हो तो जनरेट किया गया कोड फिर से जनरेट किया गया है: `fvm dart run build_runner build --delete-conflicting-outputs`.

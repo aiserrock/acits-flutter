@@ -18,10 +18,9 @@ Closes #
 ## Checklist
 
 - [ ] Branched from and targeting `develop` (not `main`)
-- [ ] `melos run format` (or `fvm dart format -l 120`) run
-- [ ] `fvm flutter analyze .` passes with no issues
-- [ ] `fvm flutter test` passes
-- [ ] Regenerated code via `fvm flutter pub run build_runner build --delete-conflicting-outputs` if I changed injectable/JsonSerializable/Chopper annotations
+- [ ] `fvm dart run melos run format` run (line length 120, generated files excluded)
+- [ ] `fvm dart run melos run check-all` passes (format check, strict analysis, package graph, tests of the app and every package)
+- [ ] Regenerated code via `fvm dart run build_runner build --delete-conflicting-outputs` if I changed injectable/JsonSerializable annotations; `melos genapi` if the OpenAPI spec changed
 - [ ] Added/updated l10n strings in **both** `assets/translations/en.json` and `assets/translations/ru.json` and regenerated `LocaleKeys` via `fvm dart run melos run l10n` (no hardcoded UI strings)
 - [ ] No secrets committed (Firebase configs, keystore/key.properties, Charles `.pem` certs stay gitignored; only `*.example` templates are tracked)
 - [ ] Self-reviewed my code

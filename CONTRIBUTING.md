@@ -185,7 +185,7 @@ docs: update contributing guide for FVM 3.50
 
 - **Networking uses a single dio client behind a ports-and-adapters API layer** in `modules/base/core` (the `api/` half). Features and repositories depend on stable `abstract <Feature>ApiPort` interfaces speaking OUR DTOs (`modules/base/core/lib/api/ports/dto/`); the generated `swagger_parser` client lives only in `modules/base/core/lib/api/adapters/` and never leaks upward. **DTO containment rule:** DTOs exist only inside `core/api` and repository implementations — repositories map DTO → domain entity via a `Transformable<T>` mapper and return `Result<Failure, T>`. There is no chopper. Never hand-edit generated files. For hand-written DTOs use `@JsonSerializable` with `part '<name>.g.dart';`.
 
-- **State returns `Result<Failure, T>`** (`base`) from repositories. Use **Bloc + freezed state** when a screen has ≥2 event sources or a non-trivial flow; otherwise **Cubit + Equatable** (with the shared `DataState<T>` from `base`). Prefer `copyWith` over hand-rolled sealed states when the state has many fields.
+- **State returns `Result<Failure, T>`** (`base`) from repositories. Use a **Bloc with sealed events and an Equatable state** when a screen has ≥2 event sources or a non-trivial flow; otherwise a **Cubit + Equatable** state (with the shared `DataState<T>` from `util`). `freezed` is not used. Prefer `copyWith` over hand-rolled sealed states when the state has many fields.
 
 - **Storage** goes through the wrappers in `modules/app_services` (`PreferenceStorage`, `AuthRepository`, key names in `StorageKeys`) around `flutter_secure_storage` and `shared_preferences`. Key names are the on-device format of released builds: see `doc/storage.md` before renaming one. Do not call `SharedPreferences.getInstance()` directly from features.
 
@@ -199,20 +199,26 @@ The repo is a melos **workspace** — a thin root app plus packages and feature 
 
 ```text
 acits_flutter/
-├── lib/                  # root app shell: main/bootstrap, AppTask pipeline, DI composition, router tree
-│   ├── di/               #   get_it + injectable container (config lives next to its @InjectableInit source)
-│   └── gen/              #   app-owned generated code (LocaleKeys, flutter_gen assets) — do not edit
+├── lib/                  # root app: entry point, AppTask startup pipeline, DI composition
+│   └── di/               #   get_it + injectable container (config lives next to its @InjectableInit source)
+├── test/dev/             # dev flavour entry point and debug tooling (kept out of lib/)
 ├── packages/             # reserved for forks of external libs + truly generic reusable libs (currently empty)
 └── modules/
-    ├── base/             # Result/Failure, dio client + interceptors, AppTask, platform ports
-    ├── core/             # domain/ (shared entities, repo ifaces, Transformable<T> — DTO-free)
-    │                     # + api/ (<Feature>ApiPort + our DTOs under ports/; swagger_parser adapter under adapters/)
+    ├── base/             # foundation packages, one folder each:
+    │   ├── util/         #   Result/Failure, DataState, AppTask, logging, platform ports
+    │   ├── network/      #   dio client + interceptors
+    │   ├── core/         #   domain/ (shared entities, repo ifaces, Transformable<T> — DTO-free)
+    │   │                 #   + api/ (<Feature>ApiPort + our DTOs under ports/; swagger_parser adapter under adapters/)
+    │   ├── navigation/   #   route constants (no feature imports)
+    │   ├── localization/ #   generated LocaleKeys
+    │   ├── observability/#   error reporting, analytics, data scrubbing
+    │   └── di/           #   the getIt instance
     ├── ui_kit/           # Material 3 tokens, breakpoints, AdaptiveScaffold, components
-    ├── navigation/       # route constants, param codecs, guards (no feature imports)
-    ├── l10n/             # generated LocaleKeys
-    └── animals/          # reference feature: data/ (data_source, mapper, repository_impl)
-                          #                     domain/ (entities, repository iface, router contract)
-                          #                     presentation/<screen>/ (bloc|cubit / view / widgets)
+    ├── animals/          # reference feature: data/ (data_source, mapper, repository_impl)
+    │                     #                     domain/ (entities, repository iface, router contract)
+    │                     #                     presentation/<screen>/ (bloc|cubit / view / widgets)
+    ├── app_services/     # services that bridge features: session, storage, DI registers
+    └── shell/            # screens that compose features, the router tree
 ```
 
 A new feature module is scaffolded with `mason make feature --name <feature>`; a new screen inside an existing module with `mason make screen --name <screen>` (see [Scaffolding with mason](#scaffolding-with-mason)).
