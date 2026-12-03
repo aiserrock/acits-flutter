@@ -317,43 +317,37 @@ Map<String, dynamic> _$WoundHealingPrescriptionToJson(
 
 ParasitesTreatmentPrescription _$ParasitesTreatmentPrescriptionFromJson(
   Map<String, dynamic> json,
-) {
-  $checkKeys(json, disallowNullValues: const ['extra_type_attributes']);
-  return ParasitesTreatmentPrescription(
-    id: ParasitesTreatmentPrescription._read_id(json['id']),
-    url: json['url'] as String?,
-    animal: ParasitesTreatmentPrescription._read_animal(json['animal']),
-    myType: ParasitesTreatmentPrescription._read_myType(json['my_type']),
-    extraTypeAttributes: json['extra_type_attributes'] == null
-        ? null
-        : ParasitesPrescriptionExtraAttr.fromJson(
-            json['extra_type_attributes'] as Map<String, dynamic>,
-          ),
-    duration: ParasitesTreatmentPrescription._read_duration(json['duration']),
-    description: json['description'] as String?,
-    createdBy: json['created_by'] as String?,
-    updatedBy: json['updated_by'] as String?,
-    drugs: (json['drugs'] as List<dynamic>?)
-        ?.map((e) => PrescriptionDrug.fromJson(e as Map<String, dynamic>))
-        .toList(),
-    executions: (json['executions'] as List<dynamic>?)
-        ?.map((e) => PrescriptionExecution.fromJson(e as Map<String, dynamic>))
-        .toList(),
-    files: (json['files'] as List<dynamic>?)
-        ?.map((e) => PrescriptionFile.fromJson(e as Map<String, dynamic>))
-        .toList(),
-    additionalProperties:
-        ParasitesTreatmentPrescription._extras(json, 'additionalProperties') ==
-            null
-        ? const {}
-        : ParasitesTreatmentPrescription._readExtras(
-            ParasitesTreatmentPrescription._extras(
-              json,
-              'additionalProperties',
-            ),
-          ),
-  );
-}
+) => ParasitesTreatmentPrescription(
+  id: ParasitesTreatmentPrescription._read_id(json['id']),
+  url: json['url'] as String?,
+  animal: ParasitesTreatmentPrescription._read_animal(json['animal']),
+  myType: ParasitesTreatmentPrescription._read_myType(json['my_type']),
+  extraTypeAttributes: json['extra_type_attributes'] == null
+      ? null
+      : ParasitesPrescriptionExtraAttr.fromJson(
+          json['extra_type_attributes'] as Map<String, dynamic>,
+        ),
+  duration: ParasitesTreatmentPrescription._read_duration(json['duration']),
+  description: json['description'] as String?,
+  createdBy: json['created_by'] as String?,
+  updatedBy: json['updated_by'] as String?,
+  drugs: (json['drugs'] as List<dynamic>?)
+      ?.map((e) => PrescriptionDrug.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  executions: (json['executions'] as List<dynamic>?)
+      ?.map((e) => PrescriptionExecution.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  files: (json['files'] as List<dynamic>?)
+      ?.map((e) => PrescriptionFile.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  additionalProperties:
+      ParasitesTreatmentPrescription._extras(json, 'additionalProperties') ==
+          null
+      ? const {}
+      : ParasitesTreatmentPrescription._readExtras(
+          ParasitesTreatmentPrescription._extras(json, 'additionalProperties'),
+        ),
+);
 
 Map<String, dynamic> _$ParasitesTreatmentPrescriptionToJson(
   ParasitesTreatmentPrescription instance,

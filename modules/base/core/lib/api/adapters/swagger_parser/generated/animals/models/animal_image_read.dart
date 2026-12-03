@@ -37,7 +37,7 @@ class AnimalImageRead {
   @JsonKey(includeIfNull: false)
   final String? filename;
 
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final ImageThumbnails? image;
 
   static const _knownKeys = <String>{"id", "is_primary", "filename", "image"};

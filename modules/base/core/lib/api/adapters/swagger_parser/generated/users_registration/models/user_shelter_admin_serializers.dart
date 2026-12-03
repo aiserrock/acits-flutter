@@ -24,8 +24,6 @@ class UserShelterAdminSerializers {
     this.password,
     this.rePassword,
     this.isOfferSigned,
-
-    /// Shelter serializer.
     this.shelter,
     this.additionalProperties = const {},
   });
@@ -67,8 +65,7 @@ class UserShelterAdminSerializers {
   @JsonKey(name: "is_offer_signed", includeIfNull: false)
   final bool? isOfferSigned;
 
-  /// Shelter serializer.
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  @JsonKey(includeIfNull: false)
   final ShelterSerializers? shelter;
 
   static const _knownKeys = <String>{
