@@ -29,7 +29,7 @@ SharedPreferences: `proxy` (String), `proxyEnabled` (bool), `baseUrl` (String),
 - Never rename a key string and never change the encoding of a stored value.
 - Only add keys. Give each a doc comment in `StorageKeys` and a row above.
 - Removing a key, or changing a value encoding, needs a migration step.
-- `test/unit/service/storage_keys_test.dart` pins every literal. If it fails,
+- `modules/app_services/test/storage_keys_test.dart` pins every literal. If it fails,
   revert the rename; do not edit the expected string.
 
 ## Migrations
@@ -50,7 +50,7 @@ unchanged so the next launch retries. A stored version newer than the app
 2. Bump `currentStorageSchema` to `_steps.length`.
 3. Make the step idempotent: it can run again after a failed attempt. For
    secure storage (not rolled back), write the new value before deleting the old.
-4. Add a test in `test/unit/service/storage_migrations_test.dart` that starts
+4. Add a test in `modules/app_services/test/storage_migrations_test.dart` that starts
    from the previous layout and checks the result.
 5. Add or update the key's row in this file and its doc comment in `StorageKeys`.
 
