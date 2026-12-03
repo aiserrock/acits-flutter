@@ -121,7 +121,9 @@ class RegistrationOrgForm extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextFormField(
-            controller: forms.orgLoginController,
+            // Was bound to the login controller: the two fields mirrored each other
+            // and the organisation name was sent empty.
+            controller: forms.orgShelterNameController,
             decoration: InputDecoration(labelText: LocaleKeys.regOrgName.tr()),
             validator: Validator.emptyValidatorMsg(LocaleKeys.regFieldEmptyError.tr()),
           ),
