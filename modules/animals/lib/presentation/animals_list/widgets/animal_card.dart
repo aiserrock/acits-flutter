@@ -117,10 +117,7 @@ class AnimalCardWidget extends StatelessWidget {
               content: Padding(padding: const EdgeInsets.only(top: 16.0), child: Text(msg)),
               actions: [
                 CupertinoButton(
-                  child: Text(
-                    LocaleKeys.commonDelete.tr(),
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
+                  child: Text(LocaleKeys.commonDelete.tr(), style: context.appTextStyles.destructiveAction),
                   onPressed: () {
                     Navigator.of(dialogCtx).pop();
                     onDelete?.call();
@@ -158,11 +155,7 @@ class AnimalCardWidget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text(
-              itemData.id.toString(),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 16.0),
-              maxLines: 1,
-            ),
+            Text(itemData.id.toString(), style: context.appTextStyles.listRecordId, maxLines: 1),
             const SizedBox(height: 4.0),
             Padding(padding: const EdgeInsets.only(right: 28.0), child: _buildSpec(context)),
             const SizedBox(height: 8.0),

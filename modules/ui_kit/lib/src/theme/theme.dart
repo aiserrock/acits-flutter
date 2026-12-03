@@ -202,16 +202,17 @@ extension AppColorsX on BuildContext {
 /// приложении (локализованная типографика), и стиль, собранный заранее,
 /// отличался бы от `Theme.of(context).textTheme.X.copyWith(...)`.
 final class AppTextStyles {
-  const AppTextStyles._(this._text, this._colors);
+  const AppTextStyles._(this._text, this._colors, this._scheme);
 
   /// Стили для темы из [context].
   factory AppTextStyles.of(BuildContext context) {
     final theme = Theme.of(context);
-    return AppTextStyles._(theme.textTheme, theme.extension<AppColors>()!);
+    return AppTextStyles._(theme.textTheme, theme.extension<AppColors>()!, theme.colorScheme);
   }
 
   final TextTheme _text;
   final AppColors _colors;
+  final ColorScheme _scheme;
 
   /// Заголовок секции на карточке и в форме («Общая информация», «Куратор»).
   TextStyle get sectionTitle => _text.titleLarge!.copyWith(fontSize: 22.0);
@@ -230,4 +231,31 @@ final class AppTextStyles {
 
   /// Мелкая служебная подпись (версия приложения).
   TextStyle get caption => TextStyle(fontSize: 12.0, color: _colors.textSecondary);
+
+  /// Номер записи в строке списка (id животного в карточке списка).
+  TextStyle get listRecordId => _text.bodyMedium!.copyWith(fontSize: 16.0);
+
+  /// Название приюта в шапке бокового меню.
+  TextStyle get drawerTitle => const TextStyle(fontSize: 24.0, fontWeight: FontWeight.w500);
+
+  /// Текстовая кнопка-ссылка («Зарегистрироваться», «Войти»): цвет акцента поверх
+  /// стиля кнопки.
+  TextStyle get link => TextStyle(color: _scheme.primary);
+
+  /// Второстепенное действие («Забыли пароль?»).
+  TextStyle get secondaryAction => TextStyle(color: _colors.textSecondary);
+
+  /// Разрушающее действие в диалоге («Удалить»).
+  TextStyle get destructiveAction => TextStyle(color: _scheme.error);
+
+  /// Плавающая подпись поля ввода: акцент, пока поле в фокусе.
+  TextStyle fieldLabel({required bool focused}) => TextStyle(color: focused ? _scheme.primary : _colors.textSecondary);
+
+  /// Строка ошибки под полем, которая не должна занимать место: поле показывает
+  /// ошибку цветом рамки, а текст выводит форма.
+  TextStyle get collapsedFieldError => const TextStyle(fontSize: 0.0);
+
+  /// Число в бейдже ячейки календаря; цвет задаёт ячейка (выбрана или нет).
+  TextStyle counterBadge(Color color) =>
+      TextStyle(fontSize: 10.0, height: 1.5, fontWeight: FontWeight.w600, color: color);
 }

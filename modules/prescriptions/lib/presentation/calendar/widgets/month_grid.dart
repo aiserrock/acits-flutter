@@ -1,3 +1,4 @@
+import 'package:ui_kit/ui_kit.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:localization/localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,11 +173,7 @@ class _CountBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6.0),
       constraints: const BoxConstraints(minWidth: 16.0),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8.0)),
-      child: Text(
-        '$count',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10.0, height: 1.5, fontWeight: FontWeight.w600, color: foreground),
-      ),
+      child: Text('$count', textAlign: TextAlign.center, style: context.appTextStyles.counterBadge(foreground)),
     );
   }
 }

@@ -162,12 +162,7 @@ class _PersonalDrawerViewState extends State<_PersonalDrawerView> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Center(
-          child: Text(
-            _authService.currentShelter?.name ?? '',
-            style: const TextStyle(fontSize: 24.0, fontWeight: FontWeight.w500),
-          ),
-        ),
+        child: Center(child: Text(_authService.currentShelter?.name ?? '', style: context.appTextStyles.drawerTitle)),
       ),
     );
   }
