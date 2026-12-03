@@ -26,7 +26,8 @@ void main() {
         startLocale: L10n.fallbackLocale,
         child: Builder(
           builder: (context) => MaterialApp(
-            localizationsDelegates: context.localizationDelegates,
+            // Как в приложении: делегаты material_ui, а не легаси-набор easy_localization.
+            localizationsDelegates: L10n.delegates(context),
             supportedLocales: context.supportedLocales,
             locale: context.locale,
             home: Scaffold(body: Center(child: Text(LocaleKeys.commonToday.tr()))),
