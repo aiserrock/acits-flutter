@@ -257,6 +257,12 @@ Para añadir una cadena de texto:
   patrol test --flavor dev
   ```
 
+  Contra el servidor mock local, sin backend (inicia Mockoon, apunta la build dev hacia él y ejecuta todos los escenarios en el emulador Android en marcha; el workflow semanal **E2E** ejecuta el mismo script):
+
+  ```bash
+  tool/ci/e2e_mock.sh
+  ```
+
 Las nuevas funcionalidades deben incluir pruebas. Las correcciones de errores deben incluir una prueba de regresión cuando sea práctico.
 
 ---

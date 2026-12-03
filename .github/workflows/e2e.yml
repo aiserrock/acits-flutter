@@ -1,0 +1,114 @@
+name: E2E
+
+# Patrol scenarios on an Android emulator against the Mockoon mock server
+# (tool/ci/e2e_mock.sh). No real back end and no secrets are involved: the dev
+# build is pointed at the mock through --dart-define.
+#
+# An emulator run takes about twenty minutes, so it is not part of the pull
+# request gate. It runs weekly, on demand, and on pull requests that touch the
+# scenarios, the mock data or this workflow.
+on:
+  schedule:
+    - cron: "41 4 * * 2"
+  pull_request:
+    branches: [develop]
+    paths:
+      - integration_test/**
+      - mockoon/**
+      - tool/ci/e2e_mock.sh
+      - .github/workflows/e2e.yml
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Matches the FVM pin in .fvmrc, as in ci.yml.
+env:
+  FLUTTER_VERSION: "3.50.0"
+
+jobs:
+  patrol:
+    name: Patrol against Mockoon (Android emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # GitHub-hosted emulators are x86_64; the app ships ARM only (see the
+      # abiFilters in android/app/build.gradle).
+      ORG_GRADLE_PROJECT_e2eAbi: x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/app/*.gradle*
+            android/gradle/wrapper/gradle-wrapper.properties
+
+      # Same mirror and retry settings as the Android build in ci.yml.
+      - name: Use the Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp tool/ci/gradle-mirror.init.gradle ~/.gradle/init.d/
+          {
+            echo "org.gradle.internal.http.connectionTimeout=60000"
+            echo "org.gradle.internal.http.socketTimeout=60000"
+            echo "org.gradle.internal.repository.max.retries=6"
+            echo "org.gradle.internal.repository.initial.backoff=2000"
+          } >> ~/.gradle/gradle.properties
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # The templates are enough: the scenarios never talk to Firebase.
+      - name: Provision Firebase placeholders
+        run: |
+          cp android/app/src/dev/google-services.json.example android/app/src/dev/google-services.json
+          cp android/app/src/prod/google-services.json.example android/app/src/prod/google-services.json
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate code (build_runner)
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Install patrol_cli
+        run: dart pub global activate patrol_cli 4.9.0
+
+      # Hardware acceleration for the emulator on GitHub-hosted Linux runners.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the scenarios
+        uses: ReactiveCircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: tool/ci/e2e_mock.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            build/e2e/mockoon.log
+            build/app/reports/androidTests/
+          if-no-files-found: ignore
+          retention-days: 14

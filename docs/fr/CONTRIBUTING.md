@@ -257,6 +257,12 @@ Pour ajouter une chaîne :
   patrol test --flavor dev
   ```
 
+  Contre le serveur mock local, sans backend (démarre Mockoon, pointe le build dev dessus et lance tous les scénarios sur l'émulateur Android démarré ; le workflow hebdomadaire **E2E** exécute le même script) :
+
+  ```bash
+  tool/ci/e2e_mock.sh
+  ```
+
 Les nouvelles fonctionnalités doivent être accompagnées de tests. Les corrections de bugs devraient inclure un test de non-régression lorsque cela est pertinent.
 
 ---
