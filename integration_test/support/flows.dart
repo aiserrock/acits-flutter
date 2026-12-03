@@ -90,11 +90,7 @@ class Flows {
     // RefreshIndicator появляется только в builder-ветке (успех); в loader- и
     // error-ветках его нет. Ждём его — это и есть «данные подгрузились».
     await $(RefreshIndicator).waitUntilVisible(timeout: _networkTimeout);
-    expect(
-      $(RefreshIndicator),
-      findsWidgets,
-      reason: 'Вкладка не построила загруженное состояние (loader/ошибка?)',
-    );
+    expect($(RefreshIndicator), findsWidgets, reason: 'Вкладка не построила загруженное состояние (loader/ошибка?)');
   }
 
   // ── helpers ────────────────────────────────────────────────────────────────

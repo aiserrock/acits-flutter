@@ -536,6 +536,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # `environment: production` on the jobs below is what asks for a manual
+      # approval. GitHub creates a missing environment on first use with no
+      # protection at all, so without this check a tag would go straight to the
+      # stores. Fails unless the environment exists and has required reviewers.
+      - name: Require approval on the production environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Fails closed: a missing environment (404) or any other API error
+          # counts as "not protected". On an error `gh api` prints the error
+          # body, so its output is used only when the call succeeded.
+          if settings="$(gh api "repos/$REPO/environments/production" 2>/dev/null)"; then
+            reviewers="$(jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' <<<"$settings" 2>/dev/null || echo 0)"
+          else
+            reviewers=0
+          fi
+          if ! [ "$reviewers" -ge 1 ] 2>/dev/null; then
+            echo "::error::The 'production' environment has no required reviewers. Create it in Settings → Environments (see doc/release.md) before tagging a release."
+            exit 1
+          fi
+
       - name: Find the successful release run for this commit
         id: find
         env:

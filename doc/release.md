@@ -150,6 +150,8 @@ One-time actions outside the repository:
 
 - **GitHub:** create the `production` environment with required reviewers (Settings →
   Environments). Restrict who can push `release/*` branches and `v*` tags with rulesets.
+  The tag run refuses to start until the environment has required reviewers: GitHub would
+  otherwise create it on first use with no approval step.
 - **Google Play:** create the app `ru.acits`, enrol in Play App Signing and register the
   upload key. The first AAB has to be uploaded by hand in the console; the API works from
   the second upload on. New personal developer accounts need a closed test with 12
