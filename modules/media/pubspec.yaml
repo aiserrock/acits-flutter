@@ -20,7 +20,7 @@ dependencies:
   stream_transform: ^2.1.1
   equatable: ^3.0.0
   easy_localization: ^3.0.8
-  pro_image_editor: ^14.30.2
+  pro_image_editor: ^14.32.0
   pdfx: ^2.11.1
   image: ^4.8.0
   image_picker: ^1.2.1
