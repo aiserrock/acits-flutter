@@ -12,13 +12,13 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.12.0
-  cupertino_ui: ^1.1.7
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   easy_localization: ^3.0.8
   equatable: ^3.0.0
   shimmer: ^4.0.0
   lottie: ^3.3.3
-  flutter_svg: ^2.2.4
+  flutter_svg: ^2.6.0
 
   # Для Failure — типизированные ошибки, которые ErrorHolderWidget превращает в
   # человекочитаемый текст. util — низ графа, цикла нет.
@@ -30,8 +30,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  build_runner: ^2.13.1
-  flutter_gen_runner: ^5.14.0
+  build_runner: ^2.16.2+1
+  flutter_gen_runner: ^5.15.1
 
 # Пакет владеет всеми дизайн-ассетами системы (иконки, картинки, шрифт
 # icomoon, lottie, онбординг, галерея). Они лежат внутри пакета и резолвятся
