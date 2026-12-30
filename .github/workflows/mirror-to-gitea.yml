@@ -1,0 +1,78 @@
+name: Mirror to Gitea
+
+# Полное зеркало GitHub -> self-hosted Gitea (git.acits.ru), резервная копия.
+# GitHub = source of truth. Gitea = точная копия (все ветки + все теги).
+# Любой push ветки или тега синхронизирует репозиторий целиком.
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  workflow_dispatch:
+
+# Не запускать несколько зеркалирований одновременно — иначе гонка при push.
+concurrency:
+  group: mirror-to-gitea
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    # Gitea тоже читает .github/workflows: в самой копии зеркало не запускаем.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (полная история + все refs)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Push всех веток и тегов в Gitea
+        env:
+          # Приватная часть deploy key проекта (с правом записи).
+          MIRROR_KEY: ${{ secrets.GITEA_MIRROR_SSH_KEY }}
+          MIRROR_URL: ssh://git@git.acits.ru:2222/vladzaikin/acits-mobile.git
+          MIRROR_HOST_KEY: "[git.acits.ru]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILzWoaA0qMqzNmnmKizTigY8v37c+kMkm2YPg9THLC76"
+        run: |
+          set -euo pipefail
+
+          if [ -z "$MIRROR_KEY" ]; then
+            echo "::error::Секрет GITEA_MIRROR_SSH_KEY не задан."
+            exit 1
+          fi
+
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$MIRROR_KEY" > "$keys/id"
+          printf '%s\n' "$MIRROR_HOST_KEY" > "$keys/known_hosts"
+
+          # Форсовый refspec для тегов: раннер уже держит тег из checkout,
+          # и флаг --tags падал бы "would clobber existing tag".
+          git fetch --prune --prune-tags origin \
+            "+refs/heads/*:refs/remotes/origin/*" \
+            "+refs/tags/*:refs/tags/*"
+
+          # Символическая origin/HEAD иначе уехала бы в копию веткой "HEAD".
+          git symbolic-ref --quiet --delete refs/remotes/origin/HEAD || true
+
+          export GIT_SSH_COMMAND="ssh -i $keys/id -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$keys/known_hosts"
+
+          # Явные refspec вместо `push --mirror`: он утащил бы refs/remotes/origin/*.
+          # --prune удаляет в копии ветки и теги, удалённые на GitHub.
+          # Недоступный сервер красит джобу: бэкап не должен пропадать молча.
+          attempt=1
+          max=3
+          until git push --prune --force "$MIRROR_URL" \
+                  "+refs/remotes/origin/*:refs/heads/*" \
+                  "+refs/tags/*:refs/tags/*"; do
+            if [ "$attempt" -ge "$max" ]; then
+              echo "::error title=Gitea mirror failed::Push в git.acits.ru не удался после $max попыток."
+              exit 1
+            fi
+            sleep $((attempt*15))
+            attempt=$((attempt+1))
+          done
