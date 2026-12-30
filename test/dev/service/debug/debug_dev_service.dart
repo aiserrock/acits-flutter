@@ -75,6 +75,12 @@ class DebugDevService implements DebugService {
 
   String? get customUrl => _storage.customUrl;
 
+  set localHost(String? host) {
+    _storage.localHost = host;
+  }
+
+  String? get localHost => _storage.localHost;
+
   /// Пересоздаёт окружение (DI + всё дерево виджетов), показывая заставку
   /// «Применение…» на тёмном фоне. Используется при смене контура/custom-URL.
   ///

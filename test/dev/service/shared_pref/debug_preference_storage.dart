@@ -7,12 +7,14 @@ const _proxyKey = 'proxy';
 const _proxyEnabledKey = 'proxyEnabled';
 const _baseUrl = 'baseUrl';
 const _customUrlKey = 'customUrl';
+const _localHostKey = 'localHost';
 
 /// Хранилище debug-настроек (dev-сборка), переживает перезапуск приложения.
 ///
 /// - [baseUrl] — выбранный контур из списка (prod/stage/dev-N) либо custom URL.
 /// - [customUrl] — последний введённый custom/mockoon адрес (запоминается
 ///   отдельно, чтобы не терялся при переключении на другой контур).
+/// - [localHost] — хост локального бэкенда (порт фиксирован).
 /// - [proxy] / [proxyEnabled] — адрес и флаг прокси (Charles/mitmproxy).
 @injectable
 @dev
@@ -58,4 +60,14 @@ class DebugPreferenceStorage {
   }
 
   String? get customUrl => _sp.getString(_customUrlKey);
+
+  set localHost(String? host) {
+    if (host != null) {
+      unawaited(_sp.setString(_localHostKey, host));
+    } else {
+      unawaited(_sp.remove(_localHostKey));
+    }
+  }
+
+  String? get localHost => _sp.getString(_localHostKey);
 }
