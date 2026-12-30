@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/firebase-ios-sdk",
       "state" : {
-        "revision" : "efad2b784dfae43404dc1fcfdf272981b235e71f",
-        "version" : "13.2.0"
+        "revision" : "5ecd830ad336a187db05d245ac33297ba863942a",
+        "version" : "13.3.0"
       }
     },
     {
@@ -131,8 +131,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-apple-binaries",
       "state" : {
-        "revision" : "8851964e4f4dbabb6b986c5f4c9b8f8996ed2842",
-        "version" : "9.35.0"
+        "revision" : "fa02dd961ef59c8992e586276e8e13998b9681ec",
+        "version" : "9.38.0"
       }
     }
   ],
