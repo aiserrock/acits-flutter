@@ -18,7 +18,8 @@ dependencies:
   equatable: ^3.0.0
   shimmer: ^4.0.0
   lottie: ^3.3.3
-  flutter_svg: ^2.6.0
+  # 2.6.0 needs cli_util 0.6, which flutter_launcher_icons (example) does not support yet.
+  flutter_svg: ^2.5.1
 
   # Для Failure — типизированные ошибки, которые ErrorHolderWidget превращает в
   # человекочитаемый текст. util — низ графа, цикла нет.
