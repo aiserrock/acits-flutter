@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import '../../di/di_container.dart';
+import '../../env/local_endpoint.dart';
 import '../../service/debug/debug_dev_service.dart';
 
 class DebugScreen extends StatelessWidget {
@@ -205,12 +206,15 @@ class _UIKitCard extends StatelessWidget {
   }
 }
 
-/// Контуры для ручного переключения: prod, stage, dev-0..3, затем Custom.
+/// Контуры для ручного переключения: prod, stage, dev-0..3, затем Local и Custom.
 /// Custom — последний пункт, под ним поле ввода произвольного URL (mockoon).
 final _domainUrlList = AcitsEnvUrls.all;
 
 /// Индекс пункта Custom в radiobutton-списке (сразу после списка контуров).
 const _customDomainIndex = -1;
+
+/// Индекс пункта Local: бэкенд на компьютере разработчика, вводится только хост.
+const _localDomainIndex = -2;
 
 /// Секция подключения: выбор контура/custom-URL (mockoon). Прокси — в [_ProxyCard].
 class _ConnectionCard extends StatefulWidget {
@@ -226,8 +230,9 @@ class _ConnectionCardState extends State<_ConnectionCard> {
   final DebugDevService _debug;
 
   final _customUrlController = TextEditingController();
+  final _localHostController = TextEditingController();
 
-  /// Выбранный индекс в списке контуров; [_customDomainIndex] = выбран Custom.
+  /// Выбранный индекс в списке контуров; [_localDomainIndex] = Local, [_customDomainIndex] = Custom.
   late int _domainIndex;
 
   @override
@@ -239,6 +244,7 @@ class _ConnectionCardState extends State<_ConnectionCard> {
   @override
   void dispose() {
     _customUrlController.dispose();
+    _localHostController.dispose();
     super.dispose();
   }
 
@@ -269,6 +275,28 @@ class _ConnectionCardState extends State<_ConnectionCard> {
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
+                    const RadioListTile<int>(
+                      value: _localDomainIndex,
+                      title: Text('Local (acits-backend)'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    if (_domainIndex == _localDomainIndex)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16.0, right: 8.0),
+                        child: TextField(
+                          key: const Key('debug_local_host'),
+                          controller: _localHostController,
+                          keyboardType: TextInputType.url,
+                          autocorrect: false,
+                          decoration: const InputDecoration(
+                            hintText: localDefaultHost,
+                            helperText:
+                                'localhost — симулятор iOS и Android после adb reverse tcp:$localApiPort tcp:$localApiPort; '
+                                'IP компьютера — iPhone по Wi-Fi',
+                            helperMaxLines: 3,
+                          ),
+                        ),
+                      ),
                     // Custom URL (mockoon / динамический стенд).
                     const RadioListTile<int>(
                       value: _customDomainIndex,
@@ -304,11 +332,15 @@ class _ConnectionCardState extends State<_ConnectionCard> {
 
   void _init() {
     _customUrlController.text = _debug.customUrl ?? '';
+    final localHost = _debug.localHost ?? localDefaultHost;
+    _localHostController.text = localHost;
 
     final domain = _debug.domainUrl;
     if (domain == null) {
       // Ничего не выбрано — дефолт dev-флейвора (dev-0).
       _domainIndex = _domainUrlList.indexOf(AcitsEnvUrls.dev(0));
+    } else if (domain == localApiUrl(localHost)) {
+      _domainIndex = _localDomainIndex;
     } else {
       final index = _domainUrlList.indexOf(domain);
       if (index > -1) {
@@ -324,9 +356,19 @@ class _ConnectionCardState extends State<_ConnectionCard> {
   void _onDomainChanged(int? index) => setState(() => _domainIndex = index ?? 0);
 
   void _accept(BuildContext context) {
-    // Определяем целевой baseUrl: контур из списка либо custom-поле.
+    // Определяем целевой baseUrl: контур из списка, локальный бэкенд либо custom-поле.
     final String? targetUrl;
-    if (_domainIndex == _customDomainIndex) {
+    if (_domainIndex == _localDomainIndex) {
+      final host = _localHostController.text.trim();
+      if (!isValidLocalHost(host)) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Введите хост без схемы и порта, например 192.168.1.10')));
+        return;
+      }
+      _debug.localHost = host;
+      targetUrl = localApiUrl(host);
+    } else if (_domainIndex == _customDomainIndex) {
       final custom = _customUrlController.text.trim();
       if (custom.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Введите custom URL')));
@@ -350,6 +392,7 @@ class _ConnectionCardState extends State<_ConnectionCard> {
     Navigator.of(context).pop();
     _debug.domainUrl = null;
     _debug.customUrl = null;
+    _debug.localHost = null;
     unawaited(_debug.reloadApp());
   }
 }
